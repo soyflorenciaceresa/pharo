@@ -1,8 +1,8 @@
-import CardModule from '../../../components/CardModule/CardModule.jsx';
+import CardModule from '@pharo/design-system/components/CardModule/CardModule.jsx';
 import { useEffect, useState } from 'react';
-import LayoutBase from '../../../templates/LayoutBase/LayoutBase.jsx';
-import Button from '../../../components/Button/Button.jsx';
-import { Icon } from '../../../icons/icons.jsx';
+import LayoutBase from '@pharo/design-system/templates/LayoutBase/LayoutBase.jsx';
+import Button from '@pharo/design-system/components/Button/Button.jsx';
+import { Icon } from '@pharo/design-system/icons/icons.jsx';
 import { MAIN_SIDEBAR_PROPS } from '../../../config/sidebars/main.js';
 import { ALL_MODULES, DEFAULT_COMPANY_MODULES } from '../../../config/modules.js';
 import styles from './Modulos.module.css';

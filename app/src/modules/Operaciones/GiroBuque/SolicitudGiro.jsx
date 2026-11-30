@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
-import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
-import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/Input/TextField/TextField.jsx';
-import Dropdown, { OTHER_VALUE } from '../../../components/Input/Dropdown/Dropdown.jsx';
-import Alert from '../../../components/Alert/Alert.jsx';
+import LayoutMaestroFormulario from '@pharo/design-system/templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
+import LayoutMaestroBasico from '@pharo/design-system/templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
+import FormRow from '@pharo/design-system/components/FormRow/FormRow.jsx';
+import TextField from '@pharo/design-system/components/Input/TextField/TextField.jsx';
+import Dropdown, { OTHER_VALUE } from '@pharo/design-system/components/Input/Dropdown/Dropdown.jsx';
+import Alert from '@pharo/design-system/components/Alert/Alert.jsx';
 import { OPERACIONES_SIDEBAR_PROPS } from '../../../config/sidebars/operaciones.js';
 import {
   BUQUES_MAESTRO, ARMADORES, AGENTES_ADUANEROS, OTROS_AGENTES, CLIENTES_FACTURACION,

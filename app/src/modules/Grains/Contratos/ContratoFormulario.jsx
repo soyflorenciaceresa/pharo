@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
-import Form from '../../../components/Form/Form.jsx';
-import Accordion from '../../../components/Accordion/Accordion.jsx';
-import TextField from '../../../components/Input/TextField/TextField.jsx';
-import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
-import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
-import Tabs from '../../../components/Tabs/Tabs.jsx';
+import LayoutMaestroBasico from '@pharo/design-system/templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
+import Form from '@pharo/design-system/components/Form/Form.jsx';
+import Accordion from '@pharo/design-system/components/Accordion/Accordion.jsx';
+import TextField from '@pharo/design-system/components/Input/TextField/TextField.jsx';
+import Dropdown from '@pharo/design-system/components/Input/Dropdown/Dropdown.jsx';
+import Checkbox from '@pharo/design-system/components/Checkbox/Checkbox.jsx';
+import Tabs from '@pharo/design-system/components/Tabs/Tabs.jsx';
 import { GRAINS_SIDEBAR_PROPS } from '../../../config/sidebars/grains.js';
 import styles from './ContratoFormulario.module.css';
 

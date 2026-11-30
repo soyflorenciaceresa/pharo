@@ -1,7 +1,7 @@
-import LayoutHomeModule from '../../../templates/LayoutHomeModule/LayoutHomeModule.jsx';
+import LayoutHomeModule from '@pharo/design-system/templates/LayoutHomeModule/LayoutHomeModule.jsx';
 import { OPERACIONES_SIDEBAR_PROPS } from '../../../config/sidebars/operaciones.js';
-import { INITIAL_STATE_COMPANY_IDS } from '../../../config/companyAccess.js';
-import { favoriteQuickAccess } from '../../../utils/favorites.js';
+import { INITIAL_STATE_COMPANY_IDS } from '@pharo/design-system/config/companyAccess.js';
+import { favoriteQuickAccess } from '@pharo/design-system/utils/favorites.js';
 
 // Ejemplo — reemplazar por los KPIs reales del módulo.
 const METRICS = [

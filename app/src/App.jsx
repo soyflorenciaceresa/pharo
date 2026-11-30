@@ -56,7 +56,7 @@ import Perfiles from './modules/Main/RolesYPerfiles/Perfiles.jsx';
 import PerfilFormulario from './modules/Main/RolesYPerfiles/PerfilFormulario.jsx';
 import Empresas from './modules/Main/Empresas/Empresas.jsx';
 import EmpresaFormulario from './modules/Main/Empresas/EmpresaFormulario.jsx';
-import { SidebarPinnedProvider } from './context/SidebarPinnedContext.jsx';
+import { SidebarPinnedProvider } from '@pharo/design-system/context/SidebarPinnedContext.jsx';
 import { DEFAULT_COMPANY_MODULES } from './config/modules.js';
 // Home de cada uno de los 22 módulos restantes del catálogo (ver
 // config/modules.js) — generados en bloque a partir del mismo patrón que

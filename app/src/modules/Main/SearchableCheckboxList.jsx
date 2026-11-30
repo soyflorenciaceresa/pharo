@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import TextField from '../../components/Input/TextField/TextField.jsx';
-import CheckboxList from '../../components/CheckboxList/CheckboxList.jsx';
+import TextField from '@pharo/design-system/components/Input/TextField/TextField.jsx';
+import CheckboxList from '@pharo/design-system/components/CheckboxList/CheckboxList.jsx';
 import styles from './SearchableCheckboxList.module.css';
 
 // Composición de pantalla (no es del design system): `CheckboxList` no trae buscador,

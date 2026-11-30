@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import Dialog from '../../../components/Dialog/Dialog.jsx'
-import Button from '../../../components/Button/Button.jsx';;
-import TextField from '../../../components/Input/TextField/TextField.jsx';
-import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
-import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
+import Dialog from '@pharo/design-system/components/Dialog/Dialog.jsx'
+import Button from '@pharo/design-system/components/Button/Button.jsx';;
+import TextField from '@pharo/design-system/components/Input/TextField/TextField.jsx';
+import Dropdown from '@pharo/design-system/components/Input/Dropdown/Dropdown.jsx';
+import Checkbox from '@pharo/design-system/components/Checkbox/Checkbox.jsx';
 import styles from './ChildItemDialog.module.css';
 
 // Dialog genérico para agregar / editar una fila de una Child Grid Section. El

@@ -23,7 +23,7 @@
         "run",
         "dev",
         "--prefix",
-        "design-system",
+        "/Users/florenciaceresa/Documents/pharo-design-system",
         "--",
         "--port",
         "5175",

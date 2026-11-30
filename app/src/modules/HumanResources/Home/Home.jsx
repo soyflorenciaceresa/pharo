@@ -1,5 +1,5 @@
-import LayoutHomeModule from '../../../templates/LayoutHomeModule/LayoutHomeModule.jsx';
-import { favoriteQuickAccess } from '../../../utils/favorites.js';
+import LayoutHomeModule from '@pharo/design-system/templates/LayoutHomeModule/LayoutHomeModule.jsx';
+import { favoriteQuickAccess } from '@pharo/design-system/utils/favorites.js';
 import { HUMAN_RESOURCES_SIDEBAR_PROPS } from '../../../config/sidebars/human-resources.js';
 
 // Ejemplo — reemplazar por los KPIs reales del módulo (mismo criterio que

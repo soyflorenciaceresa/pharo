@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import LayoutChat from '../../templates/LayoutChat/LayoutChat.jsx';
-import ChatResultCard from '../../components/ChatResultCard/ChatResultCard.jsx';
+import LayoutChat from '@pharo/design-system/templates/LayoutChat/LayoutChat.jsx';
+import ChatResultCard from '@pharo/design-system/components/ChatResultCard/ChatResultCard.jsx';
 import { MAIN_SIDEBAR_PROPS } from '../../config/sidebars/main.js';
-import { generateSimplePdf, downloadBlob } from '../../utils/simplePdf.js';
+import { generateSimplePdf, downloadBlob } from '@pharo/design-system/utils/simplePdf.js';
 
 // Pantalla del chatbot de IA — cross-módulo (como Main/Home, no pertenece a
 // ningún módulo de negocio puntual), reachable desde el Buscador de CUALQUIER

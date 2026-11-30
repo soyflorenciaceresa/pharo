@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
-import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
-import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/Input/TextField/TextField.jsx';
-import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
+import LayoutMaestroBasico from '@pharo/design-system/templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
+import LayoutMaestroFormulario from '@pharo/design-system/templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
+import FormRow from '@pharo/design-system/components/FormRow/FormRow.jsx';
+import TextField from '@pharo/design-system/components/Input/TextField/TextField.jsx';
+import Checkbox from '@pharo/design-system/components/Checkbox/Checkbox.jsx';
 import { OPERACIONES_SIDEBAR_PROPS } from '../../../config/sidebars/operaciones.js';
 import styles from './DepositoFormulario.module.css';
 

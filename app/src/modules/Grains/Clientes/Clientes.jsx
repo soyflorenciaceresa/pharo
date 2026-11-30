@@ -1,5 +1,5 @@
-import LayoutMaestroDataGrid from '../../../templates/LayoutMaestroDataGrid/LayoutMaestroDataGrid.jsx';
-import Badge from '../../../components/Badge/Badge.jsx';
+import LayoutMaestroDataGrid from '@pharo/design-system/templates/LayoutMaestroDataGrid/LayoutMaestroDataGrid.jsx';
+import Badge from '@pharo/design-system/components/Badge/Badge.jsx';
 import { GRAINS_SIDEBAR_PROPS } from '../../../config/sidebars/grains.js';
 import { ROLES, labelOf } from '../../../config/grainsClientes.js';
 

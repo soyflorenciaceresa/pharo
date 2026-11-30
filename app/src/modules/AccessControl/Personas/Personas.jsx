@@ -1,6 +1,6 @@
-import LayoutMaestroDataGrid from '../../../templates/LayoutMaestroDataGrid/LayoutMaestroDataGrid.jsx';
-import Badge from '../../../components/Badge/Badge.jsx';
-import { Icon } from '../../../icons/icons.jsx';
+import LayoutMaestroDataGrid from '@pharo/design-system/templates/LayoutMaestroDataGrid/LayoutMaestroDataGrid.jsx';
+import Badge from '@pharo/design-system/components/Badge/Badge.jsx';
+import { Icon } from '@pharo/design-system/icons/icons.jsx';
 import { ACCESS_CONTROL_SIDEBAR_PROPS } from '../../../config/sidebars/access-control.js';
 import { GRUPOS_PERSONAS, labelOf } from '../../../config/accessControl.js';
 

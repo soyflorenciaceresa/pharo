@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
-import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
-import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/Input/TextField/TextField.jsx';
-import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
-import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
-import Dialog from '../../../components/Dialog/Dialog.jsx'
-import Button from '../../../components/Button/Button.jsx';;
+import LayoutMaestroFormulario from '@pharo/design-system/templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
+import LayoutMaestroBasico from '@pharo/design-system/templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
+import FormRow from '@pharo/design-system/components/FormRow/FormRow.jsx';
+import TextField from '@pharo/design-system/components/Input/TextField/TextField.jsx';
+import Dropdown from '@pharo/design-system/components/Input/Dropdown/Dropdown.jsx';
+import Checkbox from '@pharo/design-system/components/Checkbox/Checkbox.jsx';
+import Dialog from '@pharo/design-system/components/Dialog/Dialog.jsx'
+import Button from '@pharo/design-system/components/Button/Button.jsx';;
 import { SCALES_SIDEBAR_PROPS } from '../../../config/sidebars/scales.js';
 import { USUARIOS } from '../../../config/purchasesFondosFijos.js';
 import styles from './GrupoBalanzaFormulario.module.css';

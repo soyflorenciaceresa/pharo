@@ -1,4 +1,4 @@
-import LayoutMaestroDataGrid from '../../../templates/LayoutMaestroDataGrid/LayoutMaestroDataGrid.jsx';
+import LayoutMaestroDataGrid from '@pharo/design-system/templates/LayoutMaestroDataGrid/LayoutMaestroDataGrid.jsx';
 import { GRAINS_SIDEBAR_PROPS } from '../../../config/sidebars/grains.js';
 
 const COLUMNS = [

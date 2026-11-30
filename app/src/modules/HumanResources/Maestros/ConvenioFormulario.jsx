@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
-import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
-import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/Input/TextField/TextField.jsx';
-import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
-import Badge from '../../../components/Badge/Badge.jsx';
+import LayoutMaestroFormulario from '@pharo/design-system/templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
+import LayoutMaestroBasico from '@pharo/design-system/templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
+import FormRow from '@pharo/design-system/components/FormRow/FormRow.jsx';
+import TextField from '@pharo/design-system/components/Input/TextField/TextField.jsx';
+import Checkbox from '@pharo/design-system/components/Checkbox/Checkbox.jsx';
+import Badge from '@pharo/design-system/components/Badge/Badge.jsx';
 import ChildItemDialog from './ChildItemDialog.jsx';
 import { HUMAN_RESOURCES_SIDEBAR_PROPS } from '../../../config/sidebars/human-resources.js';
 import styles from './Maestro.module.css';
