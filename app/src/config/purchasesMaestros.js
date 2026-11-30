@@ -2,7 +2,7 @@
 // que config/truckshiftMaestros.js; ver ese archivo para el formato). Referencia:
 // el sistema anterior (capturas de cada "Crear"). Catálogos de EJEMPLO.
 // ⚠️ El kit no tiene un componente de radio: los campos "Tipo de cálculo" /
-// "Método de cálculo" (2 opciones) se resuelven con `Select` hasta que exista.
+// "Método de cálculo" (2 opciones) se resuelven con `Dropdown` hasta que exista.
 const opt = (...labels) => labels.map((label) => ({ value: label, label }));
 const code = { key: 'codigo', label: 'Código', required: true };
 const denom = { key: 'denominacion', label: 'Denominación', required: true };

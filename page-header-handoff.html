@@ -126,7 +126,7 @@ kbd{font:400 12px 'JetBrains Mono',monospace;border:1px solid #c9ced8;border-rad
 <tr><td>2</td><td><code>breadcrumb</code></td><td><code>&lt;nav aria-label&gt;</code> + <code>&lt;ol&gt;</code></td><td>No (solo <code>Form</code>)</td><td>Ruta de navegación. Prop <code>breadcrumb</code>; no se renderiza si está vacía. Capa Figma: <code>Breadcrumb</code>.</td></tr>
 <tr><td>3</td><td><code>title</code></td><td><code>&lt;h1&gt;</code> / <code>&lt;h2&gt;</code></td><td>Sí</td><td>Título de la pantalla o sección. Prop <code>title</code>; el nivel lo define <code>type</code>: <code>home</code> → <code>h2</code>, <code>maestro</code>/<code>form</code> → <code>h1</code>. Capa Figma: <code>Title</code>.</td></tr>
 <tr><td>4</td><td><code>subtitle</code></td><td><code>&lt;p&gt;</code></td><td>No (solo <code>Home</code>)</td><td>Texto de apoyo bajo el título. Prop <code>subtitle</code>. Capa Figma: <code>Subtitle</code>.</td></tr>
-<tr><td>5</td><td><code>favorite</code></td><td><code>&lt;ToggleIcon&gt;</code></td><td>No (solo <code>Maestro</code>)</td><td>Marcador de favorito a la derecha del título. Props <code>favorite</code> / <code>onToggleFavorite</code>. Capa Figma: <code>Toggle Icon</code>.</td></tr>
+<tr><td>5</td><td><code>favorite</code></td><td><code>&lt;ToggleButton&gt;</code></td><td>No (solo <code>Maestro</code>)</td><td>Marcador de favorito a la derecha del título. Props <code>favorite</code> / <code>onToggleFavorite</code>. Capa Figma: <code>Toggle Icon</code>.</td></tr>
 <tr><td>6</td><td><code>actions</code></td><td><code>&lt;ActionGroup&gt;</code></td><td>No (<code>Maestro</code> y <code>Form</code>)</td><td>Acciones de la pantalla. Prop <code>actions</code>. Capa Figma: <code>Action Group</code>.</td></tr>
 </table>
 </section>
@@ -287,14 +287,14 @@ kbd{font:400 12px 'JetBrains Mono',monospace;border:1px solid #c9ced8;border-rad
 <table>
 <tr><th>Componente</th><th>Usado en parte</th><th>Props / variante usada</th><th>Para qué</th></tr>
 <tr><td><code>Breadcrumb</code></td><td><code>breadcrumb</code> (<code>Type=Form</code>)</td><td><code>State=Default</code> (con separador) y <code>State=Active</code> (último), prop <code>Label</code></td><td>Ruta de navegación. En código es un <code>&lt;nav&gt;</code> propio dentro de <code>PageHeader</code> (no hay un componente <code>Breadcrumb</code> aparte) (#2).</td></tr>
-<tr><td><code>ToggleIcon</code></td><td><code>favorite</code> (<code>Type=Maestro</code>)</td><td><code>favorite</code>, <code>onToggle</code></td><td>Marcador de favorito.</td></tr>
+<tr><td><code>ToggleButton</code></td><td><code>favorite</code> (<code>Type=Maestro</code>)</td><td><code>favorite</code>, <code>onToggle</code></td><td>Marcador de favorito.</td></tr>
 <tr><td><code>ActionGroup</code></td><td><code>actions</code> (<code>Maestro</code> y <code>Form</code>)</td><td><code>primary</code>, <code>secondary</code>, <code>aria-label</code></td><td>Acciones de la pantalla (primario a la izquierda).</td></tr>
 <tr><td><code>Icon</code></td><td><code>breadcrumb</code></td><td><code>bi-chevron-right</code>, 16 px, <code>aria-hidden</code></td><td>Separador de la ruta.</td></tr>
 </table>
-<p><strong>Props que se pasan hacia abajo:</strong> <code>actions</code> se pasa tal cual a <code>ActionGroup</code>; <code>favorite</code> / <code>onToggleFavorite</code> a <code>ToggleIcon</code> (<code>onToggle</code>); cada ítem de <code>breadcrumb</code> a una instancia de <code>Breadcrumb</code>. No reimplementar los hijos.</p>
+<p><strong>Props que se pasan hacia abajo:</strong> <code>actions</code> se pasa tal cual a <code>ActionGroup</code>; <code>favorite</code> / <code>onToggleFavorite</code> a <code>ToggleButton</code> (<code>onToggle</code>); cada ítem de <code>breadcrumb</code> a una instancia de <code>Breadcrumb</code>. No reimplementar los hijos.</p>
 <p><strong>Dónde se usa hoy:</strong></p>
 <ul class="l">
-<li><code>LayoutMaestroDataGrid</code> — <code>type="maestro"</code> (título + <code>ToggleIcon</code> + <code>ActionGroup</code>).</li>
+<li><code>LayoutMaestroDataGrid</code> — <code>type="maestro"</code> (título + <code>ToggleButton</code> + <code>ActionGroup</code>).</li>
 <li><code>LayoutMaestroBasico</code> — <code>type="form"</code> (ruta + título + <code>ActionGroup</code>).</li>
 <li><code>LayoutHomeModule</code> y <code>Main/Home</code> — <code>type="home"</code> (título de sección <code>h2</code> + subtítulo: Acceso rápido, Módulos, Actividad reciente).</li>
 <li><code>Main/Modulos</code> <strong>no</strong> lo usa: tiene ruta + título + subtítulo + un solo botón, una combinación que no existe en ningún <code>Type</code> (Preguntas abiertas #6). Tampoco <code>LayoutChat</code> (su header de panel es otro patrón).</li>

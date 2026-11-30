@@ -5,13 +5,9 @@
   gap: var(--spacing-md);
 }
 
-.search {
-  width: 100%;
-}
-
 .empty {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 14px;
   color: var(--color-text-secondary);
 }
@@ -43,7 +39,7 @@
 }
 
 .rowLabel {
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
@@ -51,7 +47,7 @@
 }
 
 .rowDescription {
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.4;

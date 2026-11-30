@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Icon } from '../../icons/icons.jsx';
+import ModuleIcon from '../ModuleIcon/ModuleIcon.jsx';
 import styles from './Sidebar.module.css';
 
 function initialsOf(name) {
@@ -30,6 +31,10 @@ export default function Sidebar({
   onLogout,
   onToggle,
   defaultPinned = false,
+  // Ícono de flecha (box-arrow-up-right) a la derecha de cada subítem; `false` lo oculta.
+  showItemArrow = true,
+  // Línea divisoria entre grupos (aparece al abrir uno); `false` la quita y los grupos quedan a 4px entre sí.
+  showGroupDividers = true,
   // Empresas sin acciones asignadas: se deshabilita la navegación y se muestra un mensaje.
   noAccessCompanyIds = [],
   noAccessTitle = 'Sin acciones disponibles',
@@ -37,11 +42,23 @@ export default function Sidebar({
 }) {
   const [expanded, setExpanded] = useState(defaultPinned);
   const [pinned, setPinned] = useState(defaultPinned);
-  const [openGroup, setOpenGroup] = useState(0);
+  // Arranca abierto el grupo que contiene el ítem activo (si no hay, el primero).
+  const [openGroup, setOpenGroup] = useState(() => {
+    const hasActive = (it) => it.href === defaultActiveHref || (it.items || []).some(hasActive);
+    const i = groups.findIndex((g) => (g.items || []).some(hasActive));
+    return i >= 0 ? i : 0;
+  });
+  // Tercer nivel (opcional): un ítem con `items` es un subgrupo desplegable; arranca abierto el que contiene el ítem activo.
+  const [openItem, setOpenItem] = useState(() => {
+    const found = groups.flatMap((g) => g.items || []).find((it) => (it.items || []).some((c) => c.href === defaultActiveHref));
+    return found ? found.label : null;
+  });
   const [companyOpen, setCompanyOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [activeCompanyId, setActiveCompanyId] = useState(defaultActiveCompanyId ?? companies[0]?.id ?? null);
   const [activeHref, setActiveHref] = useState(defaultActiveHref ?? null);
+  // Si la pantalla cambia `defaultActiveHref` sin remontar el Sidebar (como el sitio de documentación), el activo lo sigue.
+  useEffect(() => { setActiveHref(defaultActiveHref ?? null); }, [defaultActiveHref]);
 
   const companyRef = useRef(null);
   const userRef = useRef(null);
@@ -112,9 +129,7 @@ export default function Sidebar({
           aria-label="Ir al inicio"
           onClick={() => onNavigate?.({ href: homeHref, label: 'home' })}
         >
-          <span className={styles.brandIconBox} data-accent={brandAccent}>
-            <Icon name={brandIcon} size={16} />
-          </span>
+          <ModuleIcon icon={brandIcon} accent={brandAccent} size="sm" />
           <span className={styles.brandLabel}>{brandLabel}</span>
         </button>
         <button
@@ -135,6 +150,8 @@ export default function Sidebar({
 
       <div className={styles.divider} />
 
+      {companies.length > 0 && (
+        <>
       <div className={cx(styles.companyWrap, companyOpen && styles.open)} ref={companyRef}>
         <button
           type="button"
@@ -168,6 +185,8 @@ export default function Sidebar({
       </div>
 
       <div className={styles.divider} />
+        </>
+      )}
 
       <div className={styles.scroll}>
         {hasNoAccess ? (
@@ -182,57 +201,120 @@ export default function Sidebar({
           </div>
         ) : (
         <nav className={styles.nav}>
-          {groups.map((group, gi) => (
+          {groups.map((group, gi) => {
+            // Grupo sin `items` pero con `href`: ítem de primer nivel (navega directo, sin desplegable).
+            const isLink = Boolean(group.href) && !(group.items || []).length;
+            return (
             <Fragment key={group.label ?? gi}>
-              <div className={cx(styles.group, openGroup === gi && styles.open)}>
+              <div className={cx(styles.group, !isLink && openGroup === gi && styles.open)}>
                 <button
                   type="button"
                   className={styles.groupHeader}
-                  aria-expanded={openGroup === gi}
+                  aria-expanded={isLink ? undefined : openGroup === gi}
+                  aria-current={isLink ? group.href === activeHref : undefined}
+                  aria-disabled={group.locked || undefined}
                   title={group.label || ''}
-                  onClick={() => setOpenGroup(openGroup === gi ? -1 : gi)}
+                  onClick={() => {
+                    if (group.locked) return; // ítem bloqueado: no navega
+                    if (isLink) selectItem(group);
+                    else setOpenGroup(openGroup === gi ? -1 : gi);
+                  }}
                 >
                   <span className={styles.icon}>
                     <Icon name={group.icon || 'bi-archive'} size={16} />
                   </span>
                   <span className={styles.label}>{group.label || ''}</span>
-                  <span className={styles.chevron}>
-                    <Icon name="bi-chevron-right" size={11} />
-                  </span>
+                  {group.locked ? (
+                    // Ítem bloqueado (`locked`): un candado en el lugar de la flecha desplegable.
+                    <span className={styles.chevron}>
+                      <Icon name="bi-lock" size={12} />
+                    </span>
+                  ) : !isLink && (
+                    <span className={styles.chevron}>
+                      <Icon name="bi-chevron-right" size={11} />
+                    </span>
+                  )}
                 </button>
-                <div className={styles.groupBody}>
+                {!isLink && <div className={styles.groupBody}>
                   <div>
-                    {(group.items || []).map((item) => (
-                      <a
-                        key={item.href}
-                        href={item.href || '#'}
-                        className={styles.item}
-                        aria-current={item.href === activeHref}
-                        title={item.label || ''}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          selectItem(item);
-                        }}
-                      >
-                        <span className={styles.icon}>
-                          <Icon name={item.icon || 'bi-box-seam'} size={16} />
-                        </span>
-                        <span className={styles.label}>{item.label || ''}</span>
-                        <span className={styles.ext}>
-                          <Icon name="bi-box-arrow-up-right" size={12} />
-                        </span>
-                      </a>
-                    ))}
+                    {(group.items || []).map((item) =>
+                      (item.items || []).length ? (
+                        <div key={item.label} className={cx(styles.subGroup, openItem === item.label && styles.open)}>
+                          <button
+                            type="button"
+                            className={styles.subHeader}
+                            aria-expanded={openItem === item.label}
+                            title={item.label || ''}
+                            onClick={() => setOpenItem(openItem === item.label ? null : item.label)}
+                          >
+                            <span className={styles.icon}>
+                              <Icon name={item.icon || 'bi-box-seam'} size={16} />
+                            </span>
+                            <span className={styles.label}>{item.label || ''}</span>
+                            <span className={styles.subChevron}>
+                              <Icon name="bi-chevron-right" size={11} />
+                            </span>
+                          </button>
+                          <div className={styles.subBody}>
+                            <div>
+                              {item.items.map((child) => (
+                                <a
+                                  key={child.href}
+                                  href={child.href || '#'}
+                                  className={cx(styles.item, styles.subItem)}
+                                  aria-current={child.href === activeHref}
+                                  title={child.label || ''}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    selectItem(child);
+                                  }}
+                                >
+                                  <span className={styles.icon}>
+                                    <Icon name={child.icon || 'bi-box-seam'} size={16} />
+                                  </span>
+                                  <span className={styles.label}>{child.label || ''}</span>
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <a
+                          key={item.href}
+                          href={item.href || '#'}
+                          className={styles.item}
+                          aria-current={item.href === activeHref}
+                          title={item.label || ''}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            selectItem(item);
+                          }}
+                        >
+                          <span className={styles.icon}>
+                            <Icon name={item.icon || 'bi-box-seam'} size={16} />
+                          </span>
+                          <span className={styles.label}>{item.label || ''}</span>
+                          {showItemArrow && (
+                            <span className={styles.ext}>
+                              <Icon name="bi-box-arrow-up-right" size={12} />
+                            </span>
+                          )}
+                        </a>
+                      ),
+                    )}
                   </div>
-                </div>
+                </div>}
               </div>
-              {gi < groups.length - 1 && <div className={styles.groupDivider} />}
+              {showGroupDividers && gi < groups.length - 1 && <div className={styles.groupDivider} />}
             </Fragment>
-          ))}
+            );
+          })}
         </nav>
         )}
       </div>
 
+      {user.name && (
+        <>
       <div className={styles.divider} />
 
       <div className={cx(styles.userWrap, userOpen && styles.open)} ref={userRef}>
@@ -285,6 +367,8 @@ export default function Sidebar({
           </span>
         </button>
       </div>
+        </>
+      )}
     </div>
   );
 }

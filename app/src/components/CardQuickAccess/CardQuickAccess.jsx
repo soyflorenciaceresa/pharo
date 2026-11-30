@@ -1,4 +1,4 @@
-import { Icon } from '../../icons/icons.jsx';
+import ModuleIcon from '../ModuleIcon/ModuleIcon.jsx';
 import styles from './CardQuickAccess.module.css';
 
 export default function CardQuickAccess({ icon = 'app-window', accent = 'blue', title, subtitle, onClick, href }) {
@@ -10,9 +10,7 @@ export default function CardQuickAccess({ icon = 'app-window', accent = 'blue', 
       type={href ? undefined : 'button'}
       onClick={onClick}
     >
-      <span className={styles.iconBadge} data-accent={accent}>
-        <Icon name={icon} size={16} />
-      </span>
+      <ModuleIcon icon={icon} accent={accent} />
       <span className={styles.textCol}>
         <span className={styles.title}>{title}</span>
         {subtitle && <span className={styles.subtitle}>{subtitle}</span>}

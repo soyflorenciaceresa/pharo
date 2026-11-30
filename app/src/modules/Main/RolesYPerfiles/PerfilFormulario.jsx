@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
-import FormContainer from '../../../components/FormContainer/FormContainer.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
+import Form from '../../../components/Form/Form.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
-import CheckboxList from '../../../components/CheckboxList/CheckboxList.jsx';
+import SearchableCheckboxList from '../SearchableCheckboxList.jsx';
 import ChildGridSection from '../../../components/ChildGridSection/ChildGridSection.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
-import Select from '../../../components/Select/Select.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { MAIN_SIDEBAR_PROPS } from '../../../config/sidebars/main.js';
 import { ALL_MODULES } from '../../../config/modules.js';
 import { CONCESIONARIOS } from '../../../config/concesionarios.js';
@@ -40,8 +40,8 @@ export default function PerfilFormulario({ onNavigate, onSearch, perfiles = [], 
   const [concesionarioIds, setConcesionarioIds] = useState(existing?.concesionarioIds ?? []);
   const [errors, setErrors] = useState({});
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [modalSelection, setModalSelection] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogSelection, setDialogSelection] = useState('');
 
   function handleCancel() {
     navigate({ href: '/admin/roles-y-perfiles', label: 'Roles y perfiles' });
@@ -65,9 +65,9 @@ export default function PerfilFormulario({ onNavigate, onSearch, perfiles = [], 
         onCancel={handleCancel}
         cancelLabel="Volver"
       >
-        <FormContainer title="Datos del perfil">
+        <Form title="Datos del perfil">
           <p className={styles.notFound}>No se encontró el perfil solicitado.</p>
-        </FormContainer>
+        </Form>
       </LayoutMaestroBasico>
     );
   }
@@ -103,15 +103,15 @@ export default function PerfilFormulario({ onNavigate, onSearch, perfiles = [], 
     setConcesionarioIds((prev) => prev.filter((cId) => cId !== id));
   }
 
-  function handleOpenModal() {
-    setModalSelection('');
-    setModalOpen(true);
+  function handleOpenDialog() {
+    setDialogSelection('');
+    setDialogOpen(true);
   }
 
   function handleConfirmAddConcesionario() {
-    if (!modalSelection) return;
-    setConcesionarioIds((prev) => [...prev, modalSelection]);
-    setModalOpen(false);
+    if (!dialogSelection) return;
+    setConcesionarioIds((prev) => [...prev, dialogSelection]);
+    setDialogOpen(false);
   }
 
   const concesionarioRows = concesionarioIds.map((id) => ({
@@ -138,7 +138,7 @@ export default function PerfilFormulario({ onNavigate, onSearch, perfiles = [], 
       onCancel={handleCancel}
       cancelLabel={isView ? 'Volver' : 'Cancelar'}
     >
-      <FormContainer title="Datos del perfil">
+      <Form title="Datos del perfil">
         <div className={styles.fieldsRow}>
           <div className={styles.field}>
             <TextField
@@ -162,10 +162,10 @@ export default function PerfilFormulario({ onNavigate, onSearch, perfiles = [], 
           </div>
         </div>
         <Checkbox label="Inactivo" checked={inactivo} onChange={(e) => setInactivo(e.target.checked)} disabled={isView} />
-      </FormContainer>
+      </Form>
 
-      <FormContainer title="Módulos">
-        <CheckboxList
+      <Form title="Módulos">
+        <SearchableCheckboxList
           items={MODULOS}
           selectedIds={moduloIds}
           onChange={setModuloIds}
@@ -173,11 +173,11 @@ export default function PerfilFormulario({ onNavigate, onSearch, perfiles = [], 
           disabled={isView}
           columns={2}
         />
-      </FormContainer>
+      </Form>
 
       <ChildGridSection
         title="Concesionarios"
-        onAdd={isView ? undefined : handleOpenModal}
+        onAdd={isView ? undefined : handleOpenDialog}
         columns={CONCESIONARIOS_COLUMNS}
         rows={concesionarioRows}
         emptyMessage="No hay concesionarios asignados."
@@ -188,28 +188,27 @@ export default function PerfilFormulario({ onNavigate, onSearch, perfiles = [], 
         }
       />
 
-      <Modal
-        open={modalOpen}
+      <Dialog
+        open={dialogOpen}
         title="Agregar concesionario"
-        onClose={() => setModalOpen(false)}
+        onClose={() => setDialogOpen(false)}
         footer={
-          // Regla del Action Group: el primario siempre va a la izquierda
+          // Regla de jerarquía de botones: el primario siempre va a la izquierda
           // (antes Cancelar iba a la izquierda y Agregar a la derecha).
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: 'Agregar', onClick: handleConfirmAddConcesionario, disabled: !modalSelection }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModalOpen(false) }]}
-          />
+          <>
+            <Button onClick={handleConfirmAddConcesionario} disabled={!dialogSelection}>Agregar</Button>
+            <Button variant="secondary" onClick={() => setDialogOpen(false)}>Cancelar</Button>
+          </>
         }
       >
-        <Select
+        <Dropdown
           label="Concesionario"
-          value={modalSelection}
-          onChange={(e) => setModalSelection(e.target.value)}
+          value={dialogSelection}
+          onChange={(e) => setDialogSelection(e.target.value)}
           options={concesionarioOptions}
           placeholder="Seleccionar concesionario..."
         />
-      </Modal>
+      </Dialog>
     </LayoutMaestroBasico>
   );
 }

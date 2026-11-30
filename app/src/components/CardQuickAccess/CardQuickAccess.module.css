@@ -7,7 +7,7 @@
   width: 100%;
   min-width: 169px;
   padding: var(--spacing-md);
-  background: var(--color-surface-card);
+  background: var(--surface-card);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-card);
   cursor: pointer;
@@ -22,36 +22,13 @@
 }
 
 .card:focus-visible {
-  outline: 2px solid var(--sidebar-accent);
+  outline: 2px solid var(--color-accent-sidebar);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
 }
-
-.iconBadge {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  background: var(--color-primary-subtle);
-  border-radius: var(--radius-md);
-  color: var(--color-primary-default);
-}
-
-/* Color identificatorio del módulo al que pertenece el acceso — mismos 8
-   acentos + `neutral` y mismos tokens que CardModule/Sidebar. Default `blue`
-   (el color original de esta card). */
-.iconBadge[data-accent='violet'] { background: var(--color-accent-violet-subtle); color: var(--color-accent-violet); }
-.iconBadge[data-accent='green'] { background: var(--color-accent-green-subtle); color: var(--color-accent-green); }
-.iconBadge[data-accent='amber'] { background: var(--color-accent-amber-subtle); color: var(--color-accent-amber); }
-.iconBadge[data-accent='red'] { background: var(--color-accent-red-subtle); color: var(--color-accent-red); }
-.iconBadge[data-accent='cyan'] { background: var(--color-accent-cyan-subtle); color: var(--color-accent-cyan); }
-.iconBadge[data-accent='pink'] { background: var(--color-accent-pink-subtle); color: var(--color-accent-pink); }
-.iconBadge[data-accent='indigo'] { background: var(--color-accent-indigo-subtle); color: var(--color-accent-indigo); }
-.iconBadge[data-accent='neutral'] { background: var(--color-surface-selected); color: var(--color-text-secondary); }
 
 .textCol {
   flex: 1;
@@ -65,7 +42,7 @@
 }
 
 .title {
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 11px;
   font-weight: 500;
   color: var(--color-text-default);
@@ -73,7 +50,7 @@
 }
 
 .subtitle {
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 11px;
   font-weight: 500;
   color: var(--color-text-secondary);

@@ -2,11 +2,11 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { OPERACIONES_SIDEBAR_PROPS } from '../../../config/sidebars/operaciones.js';
 import styles from './EsquemaHorarioFormulario.module.css';
 
@@ -37,7 +37,7 @@ export default function EsquemaHorarioFormulario({ truckshiftRows = {}, onSaveTr
   const [inactivo, setInactivo] = useState(existing?.estado?.label === 'Inactivo');
   const [tramos, setTramos] = useState(existing?.tramos ?? []); // { id, dia, inicio, fin, categoriaId }
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null);
+  const [dialog, setDialog] = useState(null);
 
   const common = {
     sidebar: OPERACIONES_SIDEBAR_PROPS,
@@ -85,13 +85,13 @@ export default function EsquemaHorarioFormulario({ truckshiftRows = {}, onSaveTr
   const categoriaLabel = (id) => categorias.find((c) => c.id === id)?.denominacion ?? '—';
   const categoriaOptions = categorias.map((c) => ({ value: String(c.id), label: `${c.codigo} · ${c.denominacion}` }));
 
-  function saveModal() {
-    if (!modal.dia) return setModal({ ...modal, error: 'Elegí un día' });
-    if (!modal.inicio || !modal.fin) return setModal({ ...modal, error: 'Completá el inicio y el fin' });
-    if (modal.fin <= modal.inicio) return setModal({ ...modal, error: 'El fin debe ser posterior al inicio' });
-    const item = { id: modal.id ?? Date.now(), dia: modal.dia, inicio: modal.inicio, fin: modal.fin, categoriaId: modal.categoriaId ? Number(modal.categoriaId) : '' };
-    setTramos((prev) => (modal.id ? prev.map((t) => (t.id === modal.id ? item : t)) : [...prev, item]));
-    setModal(null);
+  function saveDialog() {
+    if (!dialog.dia) return setDialog({ ...dialog, error: 'Elegí un día' });
+    if (!dialog.inicio || !dialog.fin) return setDialog({ ...dialog, error: 'Completá el inicio y el fin' });
+    if (dialog.fin <= dialog.inicio) return setDialog({ ...dialog, error: 'El fin debe ser posterior al inicio' });
+    const item = { id: dialog.id ?? Date.now(), dia: dialog.dia, inicio: dialog.inicio, fin: dialog.fin, categoriaId: dialog.categoriaId ? Number(dialog.categoriaId) : '' };
+    setTramos((prev) => (dialog.id ? prev.map((t) => (t.id === dialog.id ? item : t)) : [...prev, item]));
+    setDialog(null);
   }
 
   return (
@@ -113,7 +113,7 @@ export default function EsquemaHorarioFormulario({ truckshiftRows = {}, onSaveTr
                 <FormRow>
                   <TextField label="Código *" value={values.codigo} onChange={(e) => set('codigo', e.target.value)} disabled={isView} error={Boolean(errors.codigo)} helperText={errors.codigo} />
                   <TextField label="Denominación *" value={values.denominacion} onChange={(e) => set('denominacion', e.target.value)} disabled={isView} error={Boolean(errors.denominacion)} helperText={errors.denominacion} />
-                  <Select label="Categoría de horario de feriados" value={values.categoriaFeriados} onChange={(e) => set('categoriaFeriados', e.target.value)} options={categoriaOptions} placeholder="Seleccionar..." disabled={isView} />
+                  <Dropdown label="Categoría de horario de feriados" value={values.categoriaFeriados} onChange={(e) => set('categoriaFeriados', e.target.value)} options={categoriaOptions} placeholder="Seleccionar..." disabled={isView} />
                 </FormRow>
                 <Checkbox label="Feriados" checked={feriados} onChange={(e) => setFeriados(e.target.checked)} disabled={isView} />
                 <Checkbox label="Inactivo" checked={inactivo} onChange={(e) => setInactivo(e.target.checked)} disabled={isView} />
@@ -123,7 +123,7 @@ export default function EsquemaHorarioFormulario({ truckshiftRows = {}, onSaveTr
           {
             type: 'grid',
             title: 'Esquema de horarios',
-            onAdd: isView ? undefined : () => setModal({ dia: '', inicio: '', fin: '', categoriaId: '', error: '' }),
+            onAdd: isView ? undefined : () => setDialog({ dia: '', inicio: '', fin: '', categoriaId: '', error: '' }),
             columns: [
               { key: 'dia', label: 'Día' },
               { key: 'inicio', label: 'Inicio', width: 140 },
@@ -135,33 +135,32 @@ export default function EsquemaHorarioFormulario({ truckshiftRows = {}, onSaveTr
             actions: isView
               ? []
               : [
-                  { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal({ ...row, categoriaId: row.categoriaId ? String(row.categoriaId) : '', error: '' }) },
+                  { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog({ ...row, categoriaId: row.categoriaId ? String(row.categoriaId) : '', error: '' }) },
                   { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => setTramos((prev) => prev.filter((t) => t.id !== row.id)) },
                 ],
           },
         ]}
       />
-      <Modal
-        open={Boolean(modal)}
-        title={modal?.id ? 'Editar horario' : 'Agregar horario'}
-        onClose={() => setModal(null)}
+      <Dialog
+        open={Boolean(dialog)}
+        title={dialog?.id ? 'Editar horario' : 'Agregar horario'}
+        onClose={() => setDialog(null)}
         footer={
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: modal?.id ? 'Guardar' : 'Agregar', onClick: saveModal }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModal(null) }]}
-          />
+          <>
+            <Button onClick={saveDialog}>{dialog?.id ? 'Guardar' : 'Agregar'}</Button>
+            <Button variant="secondary" onClick={() => setDialog(null)}>Cancelar</Button>
+          </>
         }
       >
-        {modal && (
-          <div className={styles.modalFields}>
-            <Select label="Día *" value={modal.dia} onChange={(e) => setModal({ ...modal, dia: e.target.value, error: '' })} options={DIAS} placeholder="Seleccionar día..." />
-            <TextField label="Inicio *" type="time" value={modal.inicio} onChange={(e) => setModal({ ...modal, inicio: e.target.value, error: '' })} />
-            <TextField label="Fin *" type="time" value={modal.fin} onChange={(e) => setModal({ ...modal, fin: e.target.value, error: '' })} error={Boolean(modal.error)} helperText={modal.error} />
-            <Select label="Categoría de horario" value={modal.categoriaId} onChange={(e) => setModal({ ...modal, categoriaId: e.target.value })} options={categoriaOptions} placeholder="Seleccionar categoría..." />
+        {dialog && (
+          <div className={styles.dialogFields}>
+            <Dropdown label="Día *" value={dialog.dia} onChange={(e) => setDialog({ ...dialog, dia: e.target.value, error: '' })} options={DIAS} placeholder="Seleccionar día..." />
+            <TextField label="Inicio *" type="time" value={dialog.inicio} onChange={(e) => setDialog({ ...dialog, inicio: e.target.value, error: '' })} />
+            <TextField label="Fin *" type="time" value={dialog.fin} onChange={(e) => setDialog({ ...dialog, fin: e.target.value, error: '' })} error={Boolean(dialog.error)} helperText={dialog.error} />
+            <Dropdown label="Categoría de horario" value={dialog.categoriaId} onChange={(e) => setDialog({ ...dialog, categoriaId: e.target.value })} options={categoriaOptions} placeholder="Seleccionar categoría..." />
           </div>
         )}
-      </Modal>
+      </Dialog>
     </>
   );
 }

@@ -1,14 +1,13 @@
 import { useEffect, useRef } from 'react';
 import Button from '../Button/Button.jsx';
-import ActionGroup from '../ActionGroup/ActionGroup.jsx';
-import ToggleIcon from '../ToggleIcon/ToggleIcon.jsx';
+import ToggleButton from '../ToggleButton/ToggleButton.jsx';
 import { Icon } from '../../icons/icons.jsx';
 import styles from './PageHeader.module.css';
 
 // Figma: component set `Page header` (680:39, página Page header) — `Type=Home`
 // / `Type=Maestro` / `Type=Form`. Spec: `Page header - Spec` (682:23). Handoff:
 // `Page header - Handoff Dev` (687:105). Organismo compuesto por Breadcrumb,
-// Toggle Icon (ToggleIcon) y Action Group (ActionGroup).
+// Toggle Icon (ToggleButton) y Button.
 //
 // API con prop `type` explícita (opción B del handoff, Pregunta abierta #1): el
 // tipo coincide 1 a 1 con `Type` de Figma y el componente avisa (solo en dev)
@@ -55,23 +54,19 @@ function Breadcrumb({ items }) {
   );
 }
 
-// Acciones: primario + al menos un secundario → ActionGroup. Con una sola acción
-// (ej. solo "Volver" en modo view, o solo "Nuevo") el grupo no aplica (es de 2 a
-// 5 botones) y va un Button suelto, como antes.
+// Acciones: el primario va primero (a la izquierda) y luego los secundarios; la jerarquía
+// de botones está documentada en Button. Cada acción es `{ label, ...propsDeButton }`.
 function Actions({ actions }) {
   const { label, primary, secondary = [] } = actions;
   if (!primary && secondary.length === 0) return null;
-  if (primary && secondary.length > 0) {
-    return <ActionGroup aria-label={label} primary={primary} secondary={secondary} />;
-  }
-  const loose = primary ? [{ ...primary, variant: 'solid' }] : secondary.map((a) => ({ ...a, variant: 'outline' }));
-  return (
-    <>
-      {loose.map(({ label: text, ...buttonProps }, i) => (
-        <Button key={i} {...buttonProps}>{text}</Button>
-      ))}
-    </>
-  );
+  const all = [
+    ...(primary ? [{ ...primary, variant: 'primary' }] : []),
+    ...secondary.map((a) => ({ ...a, variant: 'secondary' })),
+  ];
+  const buttons = all.map(({ label: text, ...buttonProps }, i) => (
+    <Button key={i} {...buttonProps}>{text}</Button>
+  ));
+  return all.length > 1 ? <div role="group" aria-label={label} style={{ display: 'contents' }}>{buttons}</div> : <>{buttons}</>;
 }
 
 export default function PageHeader({
@@ -86,7 +81,7 @@ export default function PageHeader({
 }) {
   const rowRef = useRef(null);
   // Publica el alto del Page header (fijo) como `--page-header-height`, para que
-  // otros elementos fijos (ej. SectionIndex) se peguen justo debajo.
+  // otros elementos fijos se peguen justo debajo (y las anclas de sección dejen espacio).
   useEffect(() => {
     const el = rowRef.current;
     if (!el) return undefined;
@@ -131,7 +126,7 @@ export default function PageHeader({
         {hasBreadcrumb && <Breadcrumb items={breadcrumb} />}
         <div className={styles.titleRow}>
           <Heading className={styles.title}>{title}</Heading>
-          {hasFavorite && <ToggleIcon favorite={favorite} onToggle={onToggleFavorite} />}
+          {hasFavorite && <ToggleButton favorite={favorite} onToggle={onToggleFavorite} />}
         </div>
       </div>
       {hasActions && (

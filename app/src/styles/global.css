@@ -10,7 +10,7 @@ body,
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   background: var(--color-surface-hover);
   color: var(--color-text-default);
 }

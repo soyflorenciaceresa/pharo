@@ -2,11 +2,11 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { OPERACIONES_SIDEBAR_PROPS } from '../../../config/sidebars/operaciones.js';
 import styles from './AcuerdoComercialFormulario.module.css';
 
@@ -37,7 +37,7 @@ const COLLECTIONS = {
 // vigencia) y CUATRO colecciones hijas paralelas — Familia de producto,
 // Producto, Envase y Servicio — como tabs de Child Grid Section. El original
 // llamaba "GeneralData" a la primera tab: acá son los datos de la cabecera,
-// siempre visibles. Las filas se agregan/editan en Modal; los valores salen de
+// siempre visibles. Las filas se agregan/editan en Dialog; los valores salen de
 // los maestros respectivos. Supuestos: Cliente y Denominación obligatorios;
 // vigencia hasta no anterior a la de inicio; el código se genera (AC-001…).
 export default function AcuerdoComercialFormulario({ truckshiftRows = {}, onSaveTruckshift, onNavigate, onSearch, params = {}, mode = 'create' }) {
@@ -57,7 +57,7 @@ export default function AcuerdoComercialFormulario({ truckshiftRows = {}, onSave
   const [inactivo, setInactivo] = useState(existing?.estado?.label === 'Inactivo');
   const [items, setItems] = useState(existing?.items ?? { familia: [], producto: [], envase: [], servicio: [] });
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null); // { kind, id?, values, error }
+  const [dialog, setDialog] = useState(null); // { kind, id?, values, error }
 
   const common = {
     sidebar: OPERACIONES_SIDEBAR_PROPS,
@@ -102,19 +102,19 @@ export default function AcuerdoComercialFormulario({ truckshiftRows = {}, onSave
   }
 
   // ── Colecciones hijas ─────────────────────────────────────────────────────
-  function saveModal() {
-    const { kind, id, values } = modal;
+  function saveDialog() {
+    const { kind, id, values } = dialog;
     const def = COLLECTIONS[kind];
     for (const f of def.fields) {
       const v = String(values[f.key] ?? '').trim();
-      if (!f.optional && !v) return setModal({ ...modal, error: `Completá "${f.label}"` });
-      if (f.number && v && !(Number(v) >= 0)) return setModal({ ...modal, error: `"${f.label}" debe ser un número válido` });
+      if (!f.optional && !v) return setDialog({ ...dialog, error: `Completá "${f.label}"` });
+      if (f.number && v && !(Number(v) >= 0)) return setDialog({ ...dialog, error: `"${f.label}" debe ser un número válido` });
     }
     const sameKey = (r) => def.fields.every((f) => String(r[f.key] ?? '') === String(values[f.key] ?? ''));
-    if (items[kind].some((r) => r.id !== id && sameKey(r))) return setModal({ ...modal, error: 'Ya está cargado' });
+    if (items[kind].some((r) => r.id !== id && sameKey(r))) return setDialog({ ...dialog, error: 'Ya está cargado' });
     const item = { id: id ?? Date.now(), ...Object.fromEntries(def.fields.map((f) => [f.key, f.number ? (values[f.key] === '' ? '' : Number(values[f.key])) : values[f.key] === '' ? '' : Number(values[f.key])])) };
     setItems((prev) => ({ ...prev, [kind]: id ? prev[kind].map((r) => (r.id === id ? item : r)) : [...prev[kind], item] }));
-    setModal(null);
+    setDialog(null);
   }
 
   const gridBlock = (kind) => {
@@ -122,7 +122,7 @@ export default function AcuerdoComercialFormulario({ truckshiftRows = {}, onSave
     return {
       type: 'grid',
       title: def.label,
-      onAdd: isView ? undefined : () => setModal({ kind, values: Object.fromEntries(def.fields.map((f) => [f.key, ''])), error: '' }),
+      onAdd: isView ? undefined : () => setDialog({ kind, values: Object.fromEntries(def.fields.map((f) => [f.key, ''])), error: '' }),
       columns: def.fields.map((f) => ({
         key: f.key,
         label: f.label,
@@ -134,14 +134,14 @@ export default function AcuerdoComercialFormulario({ truckshiftRows = {}, onSave
       actions: isView
         ? []
         : [
-            { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal({ kind, id: row.id, values: Object.fromEntries(def.fields.map((f) => [f.key, String(row[f.key] ?? '')])), error: '' }) },
+            { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog({ kind, id: row.id, values: Object.fromEntries(def.fields.map((f) => [f.key, String(row[f.key] ?? '')])), error: '' }) },
             { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => setItems((prev) => ({ ...prev, [kind]: prev[kind].filter((r) => r.id !== row.id) })) },
           ],
     };
   };
 
-  const current = modal ? COLLECTIONS[modal.kind] : null;
-  const setModalValue = (key, value) => setModal((m) => ({ ...m, values: { ...m.values, [key]: value }, error: '' }));
+  const current = dialog ? COLLECTIONS[dialog.kind] : null;
+  const setDialogValue = (key, value) => setDialog((m) => ({ ...m, values: { ...m.values, [key]: value }, error: '' }));
 
   return (
     <>
@@ -160,7 +160,7 @@ export default function AcuerdoComercialFormulario({ truckshiftRows = {}, onSave
             children: (
               <>
                 <FormRow columns={2}>
-                  <Select label="Cliente *" value={cliente} onChange={(e) => { setCliente(e.target.value); clear('cliente'); }} options={catalog('/clientes').map((c) => ({ value: String(c.id), label: `${c.codigo} · ${c.denominacion}` }))} placeholder="Seleccionar cliente..." disabled={isView} error={Boolean(errors.cliente)} helperText={errors.cliente} />
+                  <Dropdown label="Cliente *" value={cliente} onChange={(e) => { setCliente(e.target.value); clear('cliente'); }} options={catalog('/clientes').map((c) => ({ value: String(c.id), label: `${c.codigo} · ${c.denominacion}` }))} placeholder="Seleccionar cliente..." disabled={isView} error={Boolean(errors.cliente)} helperText={errors.cliente} />
                   <TextField label="Denominación *" value={denominacion} onChange={(e) => { setDenominacion(e.target.value); clear('denominacion'); }} disabled={isView} error={Boolean(errors.denominacion)} helperText={errors.denominacion} />
                 </FormRow>
                 <FormRow columns={2}>
@@ -174,27 +174,26 @@ export default function AcuerdoComercialFormulario({ truckshiftRows = {}, onSave
         ]}
         tabs={Object.entries(COLLECTIONS).map(([kind, def]) => ({ id: kind, label: def.label, blocks: [gridBlock(kind)] }))}
       />
-      <Modal
-        open={Boolean(modal)}
-        title={current ? `${modal.id ? 'Editar' : 'Agregar'} ${current.label.toLowerCase()}` : ''}
-        onClose={() => setModal(null)}
+      <Dialog
+        open={Boolean(dialog)}
+        title={current ? `${dialog.id ? 'Editar' : 'Agregar'} ${current.label.toLowerCase()}` : ''}
+        onClose={() => setDialog(null)}
         footer={
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: modal?.id ? 'Guardar' : 'Agregar', onClick: saveModal }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModal(null) }]}
-          />
+          <>
+            <Button onClick={saveDialog}>{dialog?.id ? 'Guardar' : 'Agregar'}</Button>
+            <Button variant="secondary" onClick={() => setDialog(null)}>Cancelar</Button>
+          </>
         }
       >
         {current && (
-          <div className={styles.modalFields}>
+          <div className={styles.dialogFields}>
             {current.fields.map((f, i) =>
               f.ref ? (
-                <Select
+                <Dropdown
                   key={f.key}
                   label={f.optional ? f.label : `${f.label} *`}
-                  value={modal.values[f.key]}
-                  onChange={(e) => setModalValue(f.key, e.target.value)}
+                  value={dialog.values[f.key]}
+                  onChange={(e) => setDialogValue(f.key, e.target.value)}
                   options={catalog(f.ref).map((r) => ({ value: String(r.id), label: `${r.codigo} · ${r.denominacion}` }))}
                   placeholder="Seleccionar..."
                 />
@@ -202,18 +201,18 @@ export default function AcuerdoComercialFormulario({ truckshiftRows = {}, onSave
                 <TextField
                   key={f.key}
                   label={f.optional ? f.label : `${f.label} *`}
-                  value={modal.values[f.key]}
-                  onChange={(e) => setModalValue(f.key, e.target.value)}
+                  value={dialog.values[f.key]}
+                  onChange={(e) => setDialogValue(f.key, e.target.value)}
                   inputMode="decimal"
-                  error={Boolean(modal.error) && i === current.fields.length - 1}
-                  helperText={i === current.fields.length - 1 ? modal.error : undefined}
+                  error={Boolean(dialog.error) && i === current.fields.length - 1}
+                  helperText={i === current.fields.length - 1 ? dialog.error : undefined}
                 />
               ),
             )}
-            {modal.error && !current.fields[current.fields.length - 1].number && <span className={styles.fileError}>{modal.error}</span>}
+            {dialog.error && !current.fields[current.fields.length - 1].number && <span className={styles.fileError}>{dialog.error}</span>}
           </div>
         )}
-      </Modal>
+      </Dialog>
     </>
   );
 }

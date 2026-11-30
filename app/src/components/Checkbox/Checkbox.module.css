@@ -39,12 +39,12 @@
 }
 
 .box input:focus-visible + .boxVisual {
-  outline: 2px solid var(--sidebar-accent);
+  outline: 2px solid var(--color-accent-sidebar);
   outline-offset: 2px;
 }
 
 .label {
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
@@ -62,8 +62,8 @@
 }
 
 .boxDisabled {
-  background: var(--color-surface-input-disabled);
-  border-color: var(--color-border-input-disabled);
+  background: var(--surface-input-disabled);
+  border-color: var(--border-input-disabled);
 }
 
 .disabled .label {

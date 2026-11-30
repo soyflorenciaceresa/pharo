@@ -53,11 +53,11 @@
 }
 
 /* Mismo tratamiento que `.empty` de CheckboxList — el "Acceso rápido" ahora
-   refleja favoritos reales (ver ToggleIcon/utils/favorites.js), así que
+   refleja favoritos reales (ver ToggleButton/utils/favorites.js), así que
    puede empezar vacío hasta que se marque el primero. */
 .quickAccessEmpty {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 14px;
   color: var(--color-text-secondary);
 }

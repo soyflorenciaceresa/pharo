@@ -2,10 +2,10 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { PURCHASES_SIDEBAR_PROPS } from '../../../config/sidebars/purchases.js';
 import { USUARIOS, SUBCENTROS_COSTOS, LEGAJOS } from '../../../config/purchasesFondosFijos.js';
 import styles from './HabilitacionFormulario.module.css';
@@ -18,9 +18,9 @@ const labelOf = (list, value) => list.find((o) => o.value === value)?.label ?? v
 // Compuesto, cabecera + tabs con grilla: una cabecera (usuario, quién autoriza,
 // permisos, estado) y DOS colecciones hijas paralelas — Subcentro de costos y
 // Legajo — que en el original eran dos grillas apiladas y pasan a una fila de
-// tabs. Las filas se agregan/editan en Modal (no hay Drawer todavía).
+// tabs. Las filas se agregan/editan en Dialog (no hay Drawer todavía).
 // Supuesto: Usuario obligatorio (el único con *). Pendientes: selector con
-// búsqueda (Usuario, Usuario que autoriza, Subcentro, Legajo — hoy `Select`).
+// búsqueda (Usuario, Usuario que autoriza, Subcentro, Legajo — hoy `Dropdown`).
 export default function HabilitacionFormulario({ onNavigate, onSearch, habilitaciones = [], onCreateHabilitacion, onUpdateHabilitacion, params = {}, mode = 'create' }) {
   const isView = mode === 'view';
   const isEdit = mode === 'edit';
@@ -35,7 +35,7 @@ export default function HabilitacionFormulario({ onNavigate, onSearch, habilitac
   const [subcentros, setSubcentros] = useState(existing?.subcentros ?? []);
   const [legajos, setLegajos] = useState(existing?.legajos ?? []);
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null); // { kind: 'sub'|'leg', id?, valor, error }
+  const [dialog, setDialog] = useState(null); // { kind: 'sub'|'leg', id?, valor, error }
 
   const common = {
     sidebar: PURCHASES_SIDEBAR_PROPS,
@@ -79,20 +79,20 @@ export default function HabilitacionFormulario({ onNavigate, onSearch, habilitac
     else onCreateHabilitacion?.(habilitacion);
   }
 
-  // ── Colecciones hijas (se editan en Modal) ────────────────────────────────
+  // ── Colecciones hijas (se editan en Dialog) ────────────────────────────────
   const COLLECTIONS = {
     sub: { list: subcentros, setList: setSubcentros, options: SUBCENTROS_COSTOS, label: 'Subcentro de costos', noun: 'subcentro de costos' },
     leg: { list: legajos, setList: setLegajos, options: LEGAJOS, label: 'Legajo', noun: 'legajo' },
   };
 
-  function saveModal() {
-    const { kind, id, valor } = modal;
+  function saveDialog() {
+    const { kind, id, valor } = dialog;
     const { list, setList } = COLLECTIONS[kind];
-    if (!valor) return setModal({ ...modal, error: 'Campo requerido' });
-    if (list.some((r) => r.valor === valor && r.id !== id)) return setModal({ ...modal, error: 'Ya está cargado' });
+    if (!valor) return setDialog({ ...dialog, error: 'Campo requerido' });
+    if (list.some((r) => r.valor === valor && r.id !== id)) return setDialog({ ...dialog, error: 'Ya está cargado' });
     if (id) setList((prev) => prev.map((r) => (r.id === id ? { ...r, valor } : r)));
     else setList((prev) => [...prev, { id: Date.now(), valor }]);
-    setModal(null);
+    setDialog(null);
   }
 
   const gridBlock = (kind) => {
@@ -100,20 +100,20 @@ export default function HabilitacionFormulario({ onNavigate, onSearch, habilitac
     return {
       type: 'grid',
       title: label,
-      onAdd: isView ? undefined : () => setModal({ kind, valor: '', error: '' }),
+      onAdd: isView ? undefined : () => setDialog({ kind, valor: '', error: '' }),
       columns: [{ key: 'valor', label, render: (row) => <span>{labelOf(options, row.valor)}</span> }],
       rows: list,
       emptyMessage: 'Sin datos para mostrar.',
       actions: isView
         ? []
         : [
-            { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal({ kind, ...row, error: '' }) },
+            { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog({ kind, ...row, error: '' }) },
             { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => setList((prev) => prev.filter((r) => r.id !== row.id)) },
           ],
     };
   };
 
-  const current = modal ? COLLECTIONS[modal.kind] : null;
+  const current = dialog ? COLLECTIONS[dialog.kind] : null;
 
   return (
     <>
@@ -132,7 +132,7 @@ export default function HabilitacionFormulario({ onNavigate, onSearch, habilitac
             children: (
               <>
                 <FormRow columns={2}>
-                  <Select
+                  <Dropdown
                     label="Usuario *"
                     value={usuario}
                     onChange={(e) => { setUsuario(e.target.value); setErrors((p) => ({ ...p, usuario: undefined })); }}
@@ -142,7 +142,7 @@ export default function HabilitacionFormulario({ onNavigate, onSearch, habilitac
                     error={Boolean(errors.usuario)}
                     helperText={errors.usuario}
                   />
-                  <Select label="Usuario que autoriza" value={autoriza} onChange={(e) => setAutoriza(e.target.value)} options={USUARIOS} placeholder="Seleccionar usuario..." disabled={isView} />
+                  <Dropdown label="Usuario que autoriza" value={autoriza} onChange={(e) => setAutoriza(e.target.value)} options={USUARIOS} placeholder="Seleccionar usuario..." disabled={isView} />
                 </FormRow>
                 <Checkbox label="Permite carga de gasto propio" checked={gastoPropio} onChange={(e) => setGastoPropio(e.target.checked)} disabled={isView} />
                 <Checkbox label="Permite carga de gasto a otro usuario" checked={gastoOtro} onChange={(e) => setGastoOtro(e.target.checked)} disabled={isView} />
@@ -156,32 +156,31 @@ export default function HabilitacionFormulario({ onNavigate, onSearch, habilitac
           { id: 'legajos', label: 'Legajo', blocks: [gridBlock('leg')] },
         ]}
       />
-      <Modal
-        open={Boolean(modal)}
-        title={current ? `${modal.id ? 'Editar' : 'Agregar'} ${current.noun}` : ''}
-        onClose={() => setModal(null)}
+      <Dialog
+        open={Boolean(dialog)}
+        title={current ? `${dialog.id ? 'Editar' : 'Agregar'} ${current.noun}` : ''}
+        onClose={() => setDialog(null)}
         footer={
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: modal?.id ? 'Guardar' : 'Agregar', onClick: saveModal }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModal(null) }]}
-          />
+          <>
+            <Button onClick={saveDialog}>{dialog?.id ? 'Guardar' : 'Agregar'}</Button>
+            <Button variant="secondary" onClick={() => setDialog(null)}>Cancelar</Button>
+          </>
         }
       >
         {current && (
-          <div className={styles.modalFields}>
-            <Select
+          <div className={styles.dialogFields}>
+            <Dropdown
               label={`${current.label} *`}
-              value={modal.valor}
-              onChange={(e) => setModal({ ...modal, valor: e.target.value, error: '' })}
+              value={dialog.valor}
+              onChange={(e) => setDialog({ ...dialog, valor: e.target.value, error: '' })}
               options={current.options}
               placeholder="Seleccionar..."
-              error={Boolean(modal.error)}
-              helperText={modal.error}
+              error={Boolean(dialog.error)}
+              helperText={dialog.error}
             />
           </div>
         )}
-      </Modal>
+      </Dialog>
     </>
   );
 }

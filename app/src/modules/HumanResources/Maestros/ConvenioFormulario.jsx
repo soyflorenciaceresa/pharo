@@ -2,10 +2,10 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import Badge from '../../../components/Badge/Badge.jsx';
-import ChildItemModal from './ChildItemModal.jsx';
+import ChildItemDialog from './ChildItemDialog.jsx';
 import { HUMAN_RESOURCES_SIDEBAR_PROPS } from '../../../config/sidebars/human-resources.js';
 import styles from './Maestro.module.css';
 
@@ -20,7 +20,7 @@ const TIPOS_CALCULO = opt('Fijo', 'Variable', 'Por novedad');
 // grilla: una Form Section (código, denominación, horas diarias y mensuales,
 // inactivo) y DOS colecciones hijas paralelas — Categorías y Conceptos — como
 // tabs. El original llamaba "Convenios" a la primera tab: son los datos de la
-// cabecera, siempre visibles. Filas en Modal; los conceptos salen del maestro
+// cabecera, siempre visibles. Filas en Dialog; los conceptos salen del maestro
 // Conceptos. Supuestos: Código y Denominación obligatorios; la grilla de
 // Conceptos muestra todos con su Estado (no hay checkbox "Incluir
 // deshabilitados": el kit no tiene filtros por grilla).
@@ -37,7 +37,7 @@ export default function ConvenioFormulario({ truckshiftRows = {}, onSaveTruckshi
   const [categorias, setCategorias] = useState(existing?.categorias ?? []);
   const [conceptos, setConceptos] = useState(existing?.conceptos ?? []);
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null); // { kind, ...row }
+  const [dialog, setDialog] = useState(null); // { kind, ...row }
 
   const common = {
     sidebar: HUMAN_RESOURCES_SIDEBAR_PROPS, activeHref: HREF, onNavigate: navigate, onSearch,
@@ -97,11 +97,11 @@ export default function ConvenioFormulario({ truckshiftRows = {}, onSaveTruckshi
   };
 
   function submit(values) {
-    const def = DEFS[modal.kind];
-    if (def.list.some((r) => r.id !== modal.id && String(def.key(r)) === String(def.key(values)))) return 'Ya está cargado';
-    const item = { ...values, id: modal.id ?? Date.now() };
-    def.set((prev) => (modal.id ? prev.map((r) => (r.id === modal.id ? item : r)) : [...prev, item]));
-    setModal(null);
+    const def = DEFS[dialog.kind];
+    if (def.list.some((r) => r.id !== dialog.id && String(def.key(r)) === String(def.key(values)))) return 'Ya está cargado';
+    const item = { ...values, id: dialog.id ?? Date.now() };
+    def.set((prev) => (dialog.id ? prev.map((r) => (r.id === dialog.id ? item : r)) : [...prev, item]));
+    setDialog(null);
     return null;
   }
 
@@ -109,10 +109,10 @@ export default function ConvenioFormulario({ truckshiftRows = {}, onSaveTruckshi
     const def = DEFS[kind];
     return {
       type: 'grid', title,
-      onAdd: isView ? undefined : () => setModal({ kind }),
+      onAdd: isView ? undefined : () => setDialog({ kind }),
       columns, rows: def.list, emptyMessage: 'Sin datos para mostrar.',
       actions: isView ? [] : [
-        { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal({ kind, ...row }) },
+        { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog({ kind, ...row }) },
         { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => def.set((prev) => prev.filter((r) => r.id !== row.id)) },
       ],
     };
@@ -163,13 +163,13 @@ export default function ConvenioFormulario({ truckshiftRows = {}, onSaveTruckshi
           },
         ]}
       />
-      {modal && (
-        <ChildItemModal
-          key={`${modal.kind}-${modal.id ?? 'new'}`}
-          title={DEFS[modal.kind].title}
-          fields={DEFS[modal.kind].fields}
-          initial={modal.id ? { ...modal, conceptoId: modal.conceptoId !== undefined ? String(modal.conceptoId) : undefined } : undefined}
-          onClose={() => setModal(null)}
+      {dialog && (
+        <ChildItemDialog
+          key={`${dialog.kind}-${dialog.id ?? 'new'}`}
+          title={DEFS[dialog.kind].title}
+          fields={DEFS[dialog.kind].fields}
+          initial={dialog.id ? { ...dialog, conceptoId: dialog.conceptoId !== undefined ? String(dialog.conceptoId) : undefined } : undefined}
+          onClose={() => setDialog(null)}
           onSubmit={submit}
         />
       )}

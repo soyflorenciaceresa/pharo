@@ -2,8 +2,8 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import { BILLING_SIDEBAR_PROPS } from '../../../config/sidebars/billing.js';
 import { IMPUESTOS } from '../../../config/billingImpositivas.js';
@@ -16,7 +16,7 @@ const TITLES = { create: 'Crear Servicio', view: 'Visualizar Servicio', edit: 'E
 // Maestro "Servicios" (Billing). Template M-01 · Formulario simple: un solo
 // grupo de pocos campos del mismo contexto (como Depósitos) — una Form Section
 // "Datos del servicio" con tres filas y "Inactivo" al final. Moneda, Unidad de
-// medida, Impuesto y Cuenta eran lookups (código + denominación); hoy son `Select`
+// medida, Impuesto y Cuenta eran lookups (código + denominación); hoy son `Dropdown`
 // (pendiente: selector con búsqueda).
 const EMPTY = { codigo: '', denominacion: '', moneda: '', precio: '', unidad: '', impuesto: '', cuenta: '', inactivo: false };
 const PRECIO_RE = /^\d+([.,]\d{1,4})?$/;
@@ -57,7 +57,7 @@ export default function ServicioFormulario({ onNavigate, onSearch, servicios = [
     <TextField label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} {...extra} />
   );
   const select = (key, label, options, placeholder) => (
-    <Select label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={options} placeholder={placeholder} disabled={isView} />
+    <Dropdown label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={options} placeholder={placeholder} disabled={isView} />
   );
 
   function handleSave() {

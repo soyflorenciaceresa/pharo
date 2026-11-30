@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Button from '../Button/Button.jsx';
-import TextField from '../TextField/TextField.jsx';
+import TextField from '../Input/TextField/TextField.jsx';
 import { Icon } from '../../icons/icons.jsx';
 import styles from './ChatConversationList.module.css';
 
@@ -54,7 +54,7 @@ export default function ChatConversationList({ conversations = [], activeId, onS
       )}
 
       <div className={styles.newChatSlot}>
-        <Button variant="solid" iconStart="icon-plus" onClick={onNewChat} className={styles.newChatBtn}>{newChatLabel}</Button>
+        <Button variant="primary" iconStart="icon-plus" onClick={onNewChat} className={styles.newChatBtn}>{newChatLabel}</Button>
       </div>
 
       <nav className={styles.list}>

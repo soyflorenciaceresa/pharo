@@ -127,9 +127,9 @@
       <li><em>No usar para pasos que dependen unos de otros (alta nueva, larga y secuencial)</em> → usar un <strong>Progress Tracker / wizard</strong> (patrón sin componente propio todavía).</li>
       <li><em>No usar para un bloque secundario u opcional</em> (datos adicionales, suspensión) → usar <code>Accordion</code> colapsado al final de la pantalla.</li>
       <li><em>No usar para navegar a otra página o módulo</em> (cambia la URL) → usar el <code>Sidebar</code>, enlaces o <code>Breadcrumb</code>. Las tabs de navegación y las de contenido no se mezclan.</li>
-      <li><em>No usar con una sola colección o grupo</em> → mostrarlo directo en un <code>FormContainer</code> o <code>ChildGridSection</code>, sin tabs.</li>
-      <li><em>No usar cuando la persona debe ver o completar todo a la vez</em> (campos centrales de un registro) → apilar <code>FormContainer</code>.</li>
-      <li><em>No usar más de una fila de tabs por pantalla, ni tabs dentro de tabs</em> → reorganizar con una sola fila y <code>FormContainer</code>/<code>Accordion</code> dentro de cada panel.</li>
+      <li><em>No usar con una sola colección o grupo</em> → mostrarlo directo en un <code>Form</code> o <code>ChildGridSection</code>, sin tabs.</li>
+      <li><em>No usar cuando la persona debe ver o completar todo a la vez</em> (campos centrales de un registro) → apilar <code>Form</code>.</li>
+      <li><em>No usar más de una fila de tabs por pantalla, ni tabs dentro de tabs</em> → reorganizar con una sola fila y <code>Form</code>/<code>Accordion</code> dentro de cada panel.</li>
       <li><em>No usar con muchas opciones (más de 5–6) o etiquetas largas</em> → agrupar mejor, o usar un <code>Select</code>/lista lateral.</li>
     </ul>
   </section>
@@ -253,7 +253,7 @@
           <li>Dejar una tab activa al abrir la pantalla (la primera por defecto).</li>
           <li>Usar tabs para colecciones o grupos del <em>mismo peso</em>; lo opcional va en <code>Accordion</code>.</li>
           <li>Usar solo los tokens del kit (<code>color/primary/default</code>, <code>color/text/secondary</code>, <code>color/border/default</code>, <code>spacing/sm</code>, <code>spacing/xl</code>).</li>
-          <li>Colocar <code>Tabs</code> sin margen superior propio: el espacio lo pone el contenedor (<code>FormContainer</code> añade su gap de 24&nbsp;px).</li>
+          <li>Colocar <code>Tabs</code> sin margen superior propio: el espacio lo pone el contenedor (<code>Form</code> añade su gap de 24&nbsp;px).</li>
         </ul>
       </div>
       <div class="dont">
@@ -310,7 +310,7 @@
     </table>
     <ul>
       <li><strong>No depende solo del color:</strong> la tab activa se distingue por color <em>y</em> por el indicador de 2&nbsp;px.</li>
-      <li><strong>Área táctil:</strong> alto de la tab 30&nbsp;px y ancho = texto. Cumple el mínimo AA (24×24) pero no el recomendado (44×44): <span class="assume">[Supuesto — validar]</span> ampliar el área clicable sin cambiar el aspecto (como ya hace <code>ToggleIcon</code>).</li>
+      <li><strong>Área táctil:</strong> alto de la tab 30&nbsp;px y ancho = texto. Cumple el mínimo AA (24×24) pero no el recomendado (44×44): <span class="assume">[Supuesto — validar]</span> ampliar el área clicable sin cambiar el aspecto (como ya hace <code>ToggleButton</code>).</li>
       <li><strong>Movimiento:</strong> el componente no tiene animación, no requiere <code>prefers-reduced-motion</code>.</li>
     </ul>
   </section>
@@ -328,7 +328,7 @@
       <thead><tr><th>Componente</th><th>Elegirlo cuando…</th></tr></thead>
       <tbody>
         <tr><td><code>Accordion</code></td><td>El bloque es opcional o secundario, pueden convivir varios abiertos y no se compara con el resto.</td></tr>
-        <tr><td><code>FormContainer</code></td><td>El contenido es central y debe verse siempre; es el contenedor por defecto.</td></tr>
+        <tr><td><code>Form</code></td><td>El contenido es central y debe verse siempre; es el contenedor por defecto.</td></tr>
         <tr><td>Progress Tracker (sin componente)</td><td>Los pasos son secuenciales y dependientes (solo altas nuevas).</td></tr>
         <tr><td><code>Sidebar</code> / <code>Breadcrumb</code></td><td>La acción cambia de página o módulo (navegación, no contenido).</td></tr>
         <tr><td><code>ChildGridSection</code></td><td>Es el <em>contenido</em> típico de cada tab en M-04c: una colección hija con su grilla.</td></tr>

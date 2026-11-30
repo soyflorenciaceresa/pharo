@@ -2,8 +2,8 @@ import { Fragment, useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import { TRUCKSHIFT_SIDEBAR_PROPS } from '../../../config/sidebars/truckshift.js';
 import { TRUCKSHIFT_FORMS } from '../../../config/truckshiftMaestros.js';
@@ -15,7 +15,7 @@ const VERBS = { create: 'Crear', view: 'Visualizar', edit: 'Editar' };
 // Formulario genérico de los maestros de Truckshift y Scales, armado a partir de
 // `TRUCKSHIFT_FORMS` (config/truckshiftMaestros.js). Template M-01 · Formulario
 // simple (un solo grupo de pocos campos); checkboxes en vertical, "Inactivo" al
-// final. Pendiente: selector con búsqueda en lugar del `Select` nativo
+// final. Pendiente: selector con búsqueda en lugar del `Dropdown` nativo
 // (Depósito, Clasificación, Planta, Cliente eran lookups código + denominación).
 export default function MaestroTruckshiftFormulario({ maestro, sidebar = TRUCKSHIFT_SIDEBAR_PROPS, forms = TRUCKSHIFT_FORMS, truckshiftRows = {}, onSaveTruckshift, onNavigate, onSearch, params = {}, mode = 'create' }) {
   const form = forms[maestro.href.split('/').pop()] ?? { fields: [] };
@@ -94,7 +94,7 @@ export default function MaestroTruckshiftFormulario({ maestro, sidebar = TRUCKSH
     const common = { label: f.required ? `${f.label} *` : f.label, value: values[f.key], disabled: isView || f.type === 'readonly', error: Boolean(errors[f.key]), helperText: errors[f.key] };
     if (f.type === 'select') {
       const options = f.dependsOn ? f.optionsByParent[values[f.dependsOn]] ?? [] : f.options;
-      return <Select key={f.key} {...common} disabled={common.disabled || (f.dependsOn && !values[f.dependsOn])} onChange={(e) => set(f.key, e.target.value)} options={options} placeholder="Seleccionar..." />;
+      return <Dropdown key={f.key} {...common} disabled={common.disabled || (f.dependsOn && !values[f.dependsOn])} onChange={(e) => set(f.key, e.target.value)} options={options} placeholder="Seleccionar..." />;
     }
     return <TextField key={f.key} {...common} onChange={(e) => set(f.key, e.target.value)} type={f.type === 'date' || f.type === 'time' ? f.type : undefined} inputMode={f.numeric ? 'numeric' : undefined} />;
   };

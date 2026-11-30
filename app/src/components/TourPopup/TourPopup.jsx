@@ -89,8 +89,8 @@ export default function TourPopup({
         <div className={styles.divider} />
 
         <div className={styles.footer}>
-          <Button key={`prev-${index}`} variant="outline" onClick={handlePrevious} disabled={isFirst}>{previousLabel}</Button>
-          <Button key={`next-${index}`} variant="solid" onClick={handleNext}>{isLast ? finishLabel : nextLabel}</Button>
+          <Button key={`prev-${index}`} variant="secondary" onClick={handlePrevious} disabled={isFirst}>{previousLabel}</Button>
+          <Button key={`next-${index}`} variant="primary" onClick={handleNext}>{isLast ? finishLabel : nextLabel}</Button>
         </div>
       </div>
     </div>

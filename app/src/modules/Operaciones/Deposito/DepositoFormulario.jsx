@@ -2,7 +2,7 @@ import { useState } from 'react';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import { OPERACIONES_SIDEBAR_PROPS } from '../../../config/sidebars/operaciones.js';
 import styles from './DepositoFormulario.module.css';

@@ -1,4 +1,3 @@
-import { Icon } from '../../icons/icons.jsx';
 import styles from './ChatMessage.module.css';
 
 function cx(...classes) {
@@ -7,7 +6,7 @@ function cx(...classes) {
 
 // `children` es el slot de contenido estructurado (ej. ChatResultCard) que un
 // mensaje del asistente puede incrustar debajo del texto — sin restricción,
-// mismo criterio que FormContainer/Accordion.
+// mismo criterio que Form/Accordion.
 export default function ChatMessage({ role = 'assistant', text, time, assistantName = 'Pharo IA', children }) {
   const isUser = role === 'user';
 
@@ -24,9 +23,6 @@ export default function ChatMessage({ role = 'assistant', text, time, assistantN
 
   return (
     <div className={styles.rowAssistant}>
-      <span className={styles.avatar}>
-        <Icon name="bi-chat" size={14} />
-      </span>
       <div className={styles.assistantCol}>
         <div className={cx(styles.bubbleAssistant, children && styles.bubbleAssistantWithContent)}>
           {text && <p className={styles.textAssistant}>{text}</p>}

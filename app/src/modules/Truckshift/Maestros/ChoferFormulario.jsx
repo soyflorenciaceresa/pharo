@@ -2,12 +2,12 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import Badge from '../../../components/Badge/Badge.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { TRUCKSHIFT_SIDEBAR_PROPS } from '../../../config/sidebars/truckshift.js';
 import styles from './MaestroTruckshiftFormulario.module.css';
 
@@ -20,7 +20,7 @@ const VERBS = { create: 'Crear', view: 'Visualizar', edit: 'Editar' };
 // (Transportistas) como Child Grid Section al final. El original la mostraba en
 // una segunda tab ("Datos generales | Transportistas"): con una sola colección
 // hija el kit no usa tabs. Los transportistas se eligen del maestro de
-// Transportistas (en un Modal). Supuestos: DNI, Nombre y Apellido obligatorios
+// Transportistas (en un Dialog). Supuestos: DNI, Nombre y Apellido obligatorios
 // (el original no marcaba ninguno). Pendiente: selector con búsqueda.
 export default function ChoferFormulario({ truckshiftRows = {}, onSaveTruckshift, onNavigate, onSearch, params = {}, mode = 'create' }) {
   const rows = truckshiftRows[HREF] ?? [];
@@ -34,7 +34,7 @@ export default function ChoferFormulario({ truckshiftRows = {}, onSaveTruckshift
   const [inactivo, setInactivo] = useState(existing?.estado?.label === 'Inactivo');
   const [transportistaIds, setTransportistaIds] = useState(existing?.transportistaIds ?? []);
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null); // { id?, valor, error }
+  const [dialog, setDialog] = useState(null); // { id?, valor, error }
 
   const common = {
     sidebar: TRUCKSHIFT_SIDEBAR_PROPS,
@@ -86,15 +86,15 @@ export default function ChoferFormulario({ truckshiftRows = {}, onSaveTruckshift
     }, isEdit);
   }
 
-  // ── Transportistas del chofer (se eligen en Modal) ────────────────────────
+  // ── Transportistas del chofer (se eligen en Dialog) ────────────────────────
   const assigned = transportistaIds.map((id) => transportistas.find((t) => t.id === id)).filter(Boolean);
-  const available = transportistas.filter((t) => !transportistaIds.includes(t.id) || t.id === modal?.id);
+  const available = transportistas.filter((t) => !transportistaIds.includes(t.id) || t.id === dialog?.id);
 
-  function saveModal() {
-    if (!modal.valor) return setModal({ ...modal, error: 'Elegí un transportista' });
-    const id = Number(modal.valor);
-    setTransportistaIds((prev) => (modal.id ? prev.map((x) => (x === modal.id ? id : x)) : [...prev, id]));
-    setModal(null);
+  function saveDialog() {
+    if (!dialog.valor) return setDialog({ ...dialog, error: 'Elegí un transportista' });
+    const id = Number(dialog.valor);
+    setTransportistaIds((prev) => (dialog.id ? prev.map((x) => (x === dialog.id ? id : x)) : [...prev, id]));
+    setDialog(null);
   }
 
   return (
@@ -126,7 +126,7 @@ export default function ChoferFormulario({ truckshiftRows = {}, onSaveTruckshift
           {
             type: 'grid',
             title: 'Transportistas',
-            onAdd: isView ? undefined : () => setModal({ valor: '', error: '' }),
+            onAdd: isView ? undefined : () => setDialog({ valor: '', error: '' }),
             columns: [
               { key: 'codigo', label: 'Número de identificación fiscal', width: 240 },
               { key: 'denominacion', label: 'Denominación' },
@@ -140,32 +140,31 @@ export default function ChoferFormulario({ truckshiftRows = {}, onSaveTruckshift
           },
         ]}
       />
-      <Modal
-        open={Boolean(modal)}
+      <Dialog
+        open={Boolean(dialog)}
         title="Agregar transportista"
-        onClose={() => setModal(null)}
+        onClose={() => setDialog(null)}
         footer={
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: 'Agregar', onClick: saveModal, disabled: available.length === 0 }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModal(null) }]}
-          />
+          <>
+            <Button onClick={saveDialog} disabled={available.length === 0}>Agregar</Button>
+            <Button variant="secondary" onClick={() => setDialog(null)}>Cancelar</Button>
+          </>
         }
       >
-        {modal && (
-          <div className={styles.modalFields}>
-            <Select
+        {dialog && (
+          <div className={styles.dialogFields}>
+            <Dropdown
               label="Transportista *"
-              value={modal.valor}
-              onChange={(e) => setModal({ ...modal, valor: e.target.value, error: '' })}
+              value={dialog.valor}
+              onChange={(e) => setDialog({ ...dialog, valor: e.target.value, error: '' })}
               options={available.map((t) => ({ value: String(t.id), label: `${t.codigo} · ${t.denominacion}` }))}
               placeholder={available.length ? 'Seleccionar transportista...' : 'No hay más transportistas'}
-              error={Boolean(modal.error)}
-              helperText={modal.error}
+              error={Boolean(dialog.error)}
+              helperText={dialog.error}
             />
           </div>
         )}
-      </Modal>
+      </Dialog>
     </>
   );
 }

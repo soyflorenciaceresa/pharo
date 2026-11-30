@@ -9,9 +9,8 @@ export const NO_ACCESS_COMPANY_IDS = ['del-sur'];
 // `LayoutHomeModule` → `initialState`).
 export const INITIAL_STATE_COMPANY_IDS = ['del-sur'];
 
-// Copy del estado inicial del Acceso rápido (mismo `Message` en Main y en los módulos).
+// Copy del estado inicial del Acceso rápido (mismo `Alert` en Main y en los módulos).
 export const QUICK_ACCESS_INITIAL_MESSAGE = {
-  icon: 'bi-star',
   title: 'Empezá a crear tus accesos rápidos',
   message: 'Marcá como favorito los maestros y procesos que más usás para tenerlos siempre a mano.',
 };

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import { BILLING_SIDEBAR_PROPS } from '../../../config/sidebars/billing.js';
 import { CONDICIONES_IMPOSITIVAS, CIUDADES, CUENTAS_DEUDORAS, CONDICIONES_VENTA } from '../../../config/billingClientes.js';
@@ -67,7 +67,7 @@ export default function ClienteBillingFormulario({ onNavigate, onSearch, cliente
     <TextField label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} {...extra} />
   );
   const select = (key, label, options, placeholder) => (
-    <Select label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={options} placeholder={placeholder} disabled={isView} />
+    <Dropdown label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={options} placeholder={placeholder} disabled={isView} />
   );
 
   function handleSave() {

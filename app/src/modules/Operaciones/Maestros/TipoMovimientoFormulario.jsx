@@ -2,12 +2,12 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import FileUpload from '../../../components/FileUpload/FileUpload.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { OPERACIONES_SIDEBAR_PROPS } from '../../../config/sidebars/operaciones.js';
 import styles from './TipoMovimientoFormulario.module.css';
 
@@ -20,7 +20,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 // Maestro "Tipos de movimientos" (Ports). Template M-04a · cabecera + grilla:
 // una Form Section (código, denominación, utilización y el documento HSSE) y
 // UNA colección hija (Recursos con su cantidad) como Child Grid Section. Los
-// recursos salen del maestro de Recursos y se agregan en un Modal. El archivo
+// recursos salen del maestro de Recursos y se agregan en un Dialog. El archivo
 // HSSE guarda solo el nombre (sin backend); se valida el máximo de 5 MB.
 export default function TipoMovimientoFormulario({ truckshiftRows = {}, onSaveTruckshift, onNavigate, onSearch, params = {}, mode = 'create' }) {
   const rows = truckshiftRows[HREF] ?? [];
@@ -34,7 +34,7 @@ export default function TipoMovimientoFormulario({ truckshiftRows = {}, onSaveTr
   const [inactivo, setInactivo] = useState(existing?.estado?.label === 'Inactivo');
   const [recursos, setRecursos] = useState(existing?.recursos ?? []); // { id, recursoId, cantidad }
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null);
+  const [dialog, setDialog] = useState(null);
 
   const common = {
     sidebar: OPERACIONES_SIDEBAR_PROPS,
@@ -86,15 +86,15 @@ export default function TipoMovimientoFormulario({ truckshiftRows = {}, onSaveTr
   }
 
   const recursoLabel = (id) => recursosCatalogo.find((r) => r.id === id)?.denominacion ?? '—';
-  const availableRecursos = recursosCatalogo.filter((r) => !recursos.some((x) => x.recursoId === r.id && x.id !== modal?.id));
+  const availableRecursos = recursosCatalogo.filter((r) => !recursos.some((x) => x.recursoId === r.id && x.id !== dialog?.id));
 
-  function saveModal() {
-    const cantidad = String(modal.cantidad).trim();
-    if (!modal.recursoId) return setModal({ ...modal, error: 'Elegí un recurso' });
-    if (!(Number(cantidad) > 0)) return setModal({ ...modal, error: 'Ingresá una cantidad mayor a 0' });
-    const item = { id: modal.id ?? Date.now(), recursoId: modal.recursoId, cantidad: Number(cantidad) };
-    setRecursos((prev) => (modal.id ? prev.map((r) => (r.id === modal.id ? item : r)) : [...prev, item]));
-    setModal(null);
+  function saveDialog() {
+    const cantidad = String(dialog.cantidad).trim();
+    if (!dialog.recursoId) return setDialog({ ...dialog, error: 'Elegí un recurso' });
+    if (!(Number(cantidad) > 0)) return setDialog({ ...dialog, error: 'Ingresá una cantidad mayor a 0' });
+    const item = { id: dialog.id ?? Date.now(), recursoId: dialog.recursoId, cantidad: Number(cantidad) };
+    setRecursos((prev) => (dialog.id ? prev.map((r) => (r.id === dialog.id ? item : r)) : [...prev, item]));
+    setDialog(null);
   }
 
   return (
@@ -116,11 +116,11 @@ export default function TipoMovimientoFormulario({ truckshiftRows = {}, onSaveTr
                 <FormRow>
                   <TextField label="Código *" value={values.codigo} onChange={(e) => set('codigo', e.target.value)} disabled={isView} error={Boolean(errors.codigo)} helperText={errors.codigo} />
                   <TextField label="Denominación *" value={values.denominacion} onChange={(e) => set('denominacion', e.target.value)} disabled={isView} error={Boolean(errors.denominacion)} helperText={errors.denominacion} />
-                  <Select label="Utilización" value={values.utilizacion} onChange={(e) => set('utilizacion', e.target.value)} options={UTILIZACIONES} placeholder="Seleccionar..." disabled={isView} />
+                  <Dropdown label="Utilización" value={values.utilizacion} onChange={(e) => set('utilizacion', e.target.value)} options={UTILIZACIONES} placeholder="Seleccionar..." disabled={isView} />
                 </FormRow>
                 <FormRow columns={2}>
                   <div>
-                    <FileUpload label="Documento HSSE (máx. 5 MB)" value={values.documentoHsse} onChange={handleFile} disabled={isView} />
+                    <FileUpload label="Documento HSSE" value={values.documentoHsse} onChange={handleFile} onRemove={() => set('documentoHsse', '')} maxSize={MAX_BYTES} disabled={isView} />
                     {errors.documentoHsse && <span className={styles.fileError}>{errors.documentoHsse}</span>}
                   </div>
                 </FormRow>
@@ -131,7 +131,7 @@ export default function TipoMovimientoFormulario({ truckshiftRows = {}, onSaveTr
           {
             type: 'grid',
             title: 'Recursos',
-            onAdd: isView ? undefined : () => setModal({ recursoId: '', cantidad: '1', error: '' }),
+            onAdd: isView ? undefined : () => setDialog({ recursoId: '', cantidad: '1', error: '' }),
             columns: [
               { key: 'recursoId', label: 'Recurso', render: (row) => <span>{recursoLabel(row.recursoId)}</span> },
               { key: 'cantidad', label: 'Cantidad', width: 160 },
@@ -141,37 +141,36 @@ export default function TipoMovimientoFormulario({ truckshiftRows = {}, onSaveTr
             actions: isView
               ? []
               : [
-                  { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal({ ...row, cantidad: String(row.cantidad), error: '' }) },
+                  { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog({ ...row, cantidad: String(row.cantidad), error: '' }) },
                   { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => setRecursos((prev) => prev.filter((r) => r.id !== row.id)) },
                 ],
           },
         ]}
       />
-      <Modal
-        open={Boolean(modal)}
-        title={modal?.id ? 'Editar recurso' : 'Agregar recurso'}
-        onClose={() => setModal(null)}
+      <Dialog
+        open={Boolean(dialog)}
+        title={dialog?.id ? 'Editar recurso' : 'Agregar recurso'}
+        onClose={() => setDialog(null)}
         footer={
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: modal?.id ? 'Guardar' : 'Agregar', onClick: saveModal }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModal(null) }]}
-          />
+          <>
+            <Button onClick={saveDialog}>{dialog?.id ? 'Guardar' : 'Agregar'}</Button>
+            <Button variant="secondary" onClick={() => setDialog(null)}>Cancelar</Button>
+          </>
         }
       >
-        {modal && (
-          <div className={styles.modalFields}>
-            <Select
+        {dialog && (
+          <div className={styles.dialogFields}>
+            <Dropdown
               label="Recurso *"
-              value={modal.recursoId === '' ? '' : String(modal.recursoId)}
-              onChange={(e) => setModal({ ...modal, recursoId: Number(e.target.value), error: '' })}
+              value={dialog.recursoId === '' ? '' : String(dialog.recursoId)}
+              onChange={(e) => setDialog({ ...dialog, recursoId: Number(e.target.value), error: '' })}
               options={availableRecursos.map((r) => ({ value: String(r.id), label: `${r.codigo} · ${r.denominacion}` }))}
               placeholder="Seleccionar recurso..."
             />
-            <TextField label="Cantidad *" value={modal.cantidad} onChange={(e) => setModal({ ...modal, cantidad: e.target.value, error: '' })} inputMode="numeric" error={Boolean(modal.error)} helperText={modal.error} />
+            <TextField label="Cantidad *" value={dialog.cantidad} onChange={(e) => setDialog({ ...dialog, cantidad: e.target.value, error: '' })} inputMode="numeric" error={Boolean(dialog.error)} helperText={dialog.error} />
           </div>
         )}
-      </Modal>
+      </Dialog>
     </>
   );
 }

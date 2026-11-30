@@ -30,6 +30,8 @@ export default function LayoutMaestroDataGrid({
   actions,
   searchPlaceholder,
   emptyMessage,
+  // Resto de las props de DataGrid (orden, paginación, acciones en lote, densidad, etc.).
+  ...gridProps
 }) {
   const primary = onNew ? { label: newLabel, iconStart: 'icon-plus', onClick: onNew } : undefined;
   const secondaryActions = [
@@ -41,7 +43,7 @@ export default function LayoutMaestroDataGrid({
   return (
     <LayoutBase onSearch={onSearch} sidebarProps={{ ...sidebar, defaultActiveHref: activeHref, onNavigate, onCompanyChange, onLogout, onToggle }}>
       <div className={styles.root}>
-        {/* Page header type="maestro": título + favorito + acciones (Action Group si hay
+        {/* Page header type="maestro": título + favorito + acciones (botones si hay
             "Nuevo" + al menos un secundario; Buttons sueltos en cualquier otro caso). */}
         <PageHeader
           type="maestro"
@@ -60,6 +62,8 @@ export default function LayoutMaestroDataGrid({
           actions={actions}
           searchPlaceholder={searchPlaceholder}
           emptyMessage={emptyMessage}
+          ariaLabel={title}
+          {...gridProps}
         />
       </div>
     </LayoutBase>

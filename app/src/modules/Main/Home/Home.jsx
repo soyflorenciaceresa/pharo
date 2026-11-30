@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import LayoutBase from '../../../templates/LayoutBase/LayoutBase.jsx';
 import CardQuickAccess from '../../../components/CardQuickAccess/CardQuickAccess.jsx';
-import ModuleAccessCard from '../../../components/ModuleAccessCard/ModuleAccessCard.jsx';
 import CardModule from '../../../components/CardModule/CardModule.jsx';
 import ActivityList from '../../../components/ActivityList/ActivityList.jsx';
 import Button from '../../../components/Button/Button.jsx';
@@ -9,7 +8,7 @@ import Pagination from '../../../components/Pagination/Pagination.jsx';
 import PageHeader from '../../../components/PageHeader/PageHeader.jsx';
 import EmptyState from '../../../components/EmptyState/EmptyState.jsx';
 import { INITIAL_STATE_COMPANY_IDS, QUICK_ACCESS_INITIAL_MESSAGE } from '../../../config/companyAccess.js';
-import Message from '../../../components/Message/Message.jsx';
+import Alert from '../../../components/Alert/Alert.jsx';
 import HorizontalScroller from '../../../components/HorizontalScroller/HorizontalScroller.jsx';
 import TourPopup from '../../../components/TourPopup/TourPopup.jsx';
 import { MAIN_SIDEBAR_PROPS } from '../../../config/sidebars/main.js';
@@ -50,16 +49,16 @@ const QUICK_ACCESS = [
 
 // Favoritos por empresa. Una empresa sin entrada usa `QUICK_ACCESS`. "Del Sur
 // Logística" está en estado inicial (usuario recién empezando, sin nada
-// configurado): sin favoritos, así que el Acceso rápido muestra el `Message`
+// configurado): sin favoritos, así que el Acceso rápido muestra el `Alert`
 // de bienvenida en vez de cards.
 const QUICK_ACCESS_BY_COMPANY = {
   'del-sur': [],
 };
 
 // Empresas en estado inicial (el usuario recién empieza y no configuró nada):
-// además de no tener favoritos, la sección Módulos muestra un `Message` de
+// además de no tener favoritos, la sección Módulos muestra un `Alert` de
 // bienvenida y los módulos con checkbox para elegir cuáles forman parte de su
-// trabajo (mismas `ModuleAccessCard` que `Main/Modulos`).
+// trabajo (mismas `CardModule` con `selectable` que `Main/Modulos`).
 const INITIAL_STATE_COMPANIES = INITIAL_STATE_COMPANY_IDS;
 
 // Las cards de módulo tienen ancho fijo (ver Home.module.css) — la cantidad
@@ -189,7 +188,7 @@ export default function Home({ onNavigate, onSearch, activeCompanyId = 'puerto-n
       <section className={styles.section}>
         <PageHeader type="home" title="Acceso rápido" subtitle="Tus maestros y procesos favoritos" />
         {quickAccess.length === 0 ? (
-          <Message {...QUICK_ACCESS_INITIAL_MESSAGE} />
+          <Alert type="info" placement="section" closable={false} title={QUICK_ACCESS_INITIAL_MESSAGE.title}>{QUICK_ACCESS_INITIAL_MESSAGE.message}</Alert>
         ) : (
           <HorizontalScroller aria-label="Accesos rápidos">
             {quickAccess.map((qa) => (
@@ -203,16 +202,15 @@ export default function Home({ onNavigate, onSearch, activeCompanyId = 'puerto-n
         <section className={styles.modulesCol}>
           <PageHeader type="home" title="Módulos" subtitle={`${isModulesInitial ? ALL_MODULES.length : enabledModules.length} módulos disponibles`} />
           {isModulesInitial && (
-            <Message
-              icon="icon-modulos"
-              title="Personalizá tu espacio"
-              message="Seleccioná los módulos que forman parte de tu trabajo."
-            />
+            <Alert type="info" placement="section" closable={false} title="Personalizá tu espacio">
+              Seleccioná los módulos que forman parte de tu trabajo.
+            </Alert>
           )}
           <div className={styles.modulesGrid} ref={modulesGridRef}>
             {visibleModules.map((m) =>
               isModulesInitial ? (
-                <ModuleAccessCard
+                <CardModule
+                  selectable
                   key={m.id}
                   icon={m.icon}
                   accent={m.accent}

@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import Buscador from '../Buscador/Buscador.jsx';
-import LanguageSelector from '../LanguageSelector/LanguageSelector.jsx';
+import Buscador from '../Input/Buscador/Buscador.jsx';
+import Dropdown from '../Input/Dropdown/Dropdown.jsx';
 import styles from './TopBar.module.css';
 
 const LANGUAGES = [
-  { code: 'ES', label: 'Español' },
-  { code: 'EN', label: 'English' },
-  { code: 'PT', label: 'Português' },
+  { value: 'ES', label: 'Español' },
+  { value: 'EN', label: 'English' },
+  { value: 'PT', label: 'Português' },
 ];
 
 export default function TopBar({ onSearch, searchPlaceholder }) {
@@ -15,7 +15,15 @@ export default function TopBar({ onSearch, searchPlaceholder }) {
   return (
     <header className={styles.root}>
       <Buscador onSearch={onSearch} placeholder={searchPlaceholder} />
-      <LanguageSelector languages={LANGUAGES} value={language} onChange={setLanguage} />
+      <Dropdown
+        variant="compact"
+        icon="bi-globe"
+        aria-label="Idioma"
+        options={LANGUAGES}
+        value={language}
+        triggerLabel={language}
+        onChange={(e) => setLanguage(e.target.value)}
+      />
     </header>
   );
 }

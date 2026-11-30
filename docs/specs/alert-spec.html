@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert — Spec</title>
+<!--
+  Spec del componente Alert (Pharo Design System), estructura fija de 10 secciones de la skill "spec-de-componente".
+  Fuente: Figma component set `Alert` 782:1946 (página Alert), leído el 23/10/2026. No existe código todavía.
+  Estilo visual = "Button - Spec" de Figma, igual que accordion-spec.html.
+-->
+<style>
+  :root {
+    --color-primary-default: #4059fd;
+    --color-text-default: #061e30;
+    --color-text-secondary: #6a7883;
+    --color-border-default: #e3e5ea;
+    --color-border-focus: #667afd;
+    --color-surface-hover: #f7f8fa;
+    --color-surface-card: #ffffff;
+    --code: #2d3eb1;
+    --green: #16a34a; --red: #dc2626; --amber: #d97706;
+    --spacing-sm: 8px; --spacing-md: 16px; --spacing-lg: 24px;
+    --radius-card: 16px; --radius-sm: 4px;
+    --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: #e9ebef; }
+  body { margin: 0; font-family: var(--font); color: var(--color-text-default); font-size: 14px; line-height: 1.4; }
+
+  .spec { width: 100%; max-width: 1200px; margin: 40px auto; background: var(--color-surface-hover); border-radius: 16px; padding: 64px; display: flex; flex-direction: column; gap: 24px; }
+  .header { display: flex; flex-direction: column; gap: 8px; }
+  .eyebrow { font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--color-text-secondary); text-transform: uppercase; }
+  .title { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
+  .desc { margin: 0; font-size: 16px; line-height: 1.4; }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--color-text-secondary); background: #fff; border: 1px solid var(--color-border-default); border-radius: 999px; padding: 4px 10px; }
+
+  .card { background: #fff; border: 1px solid var(--color-border-default); border-radius: 12px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+  .st { display: flex; align-items: center; gap: 12px; }
+  .st .num { font-family: var(--mono); font-size: 11px; color: var(--code); }
+  .st h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .card p { margin: 0; font-size: 16px; }
+  .card h3 { margin: 0; font-size: 14px; font-weight: 600; }
+  ul, ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  ul li { display: flex; gap: 8px; } ul li::before { content: '•'; color: var(--color-text-secondary); flex: none; }
+  ol { counter-reset: part; } ol li { display: flex; gap: 10px; counter-increment: part; align-items: flex-start; }
+  ol li::before { content: counter(part); flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--color-text-default); color: #fff; font-size: 12px; font-weight: 500; display: grid; place-items: center; line-height: 1.2; }
+  strong { font-weight: 600; } em { font-style: normal; font-weight: 600; }
+  code { font-family: var(--mono); font-size: 13px; color: var(--code); }
+  .card p code { font-size: 15px; }
+  .assume { font-weight: 600; color: var(--amber); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--color-border-default); font-size: 14px; }
+  th { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); }
+  .c { text-align: center; }
+  .yes { color: var(--green); font-weight: 600; } .no { color: var(--red); font-weight: 600; }
+  .matrix { border: 1px solid var(--color-border-default); border-radius: 10px; padding: 16px; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .col { border: 1px solid var(--color-border-default); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .col h3 { font-size: 16px; line-height: 1.2; } .col.do h3 { color: var(--green); } .col.dont h3 { color: var(--red); }
+
+
+  /* ===== Demo: réplica del Alert de Figma (782:1946) ===== */
+  .stage { border: 1px solid var(--color-border-default); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: #fff; }
+  .stage .lbl { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); line-height: 1.2; }
+  .al { display: flex; align-items: center; gap: 16px; padding: 16px; border-left: 3px solid var(--acc); background: var(--bg); color: var(--on); width: 100%; }
+  .al .ic { flex: none; display: flex; width: 20px; height: 20px; }
+  .al .tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 16px; line-height: 1.4; }
+  .al .tx b { font-weight: 600; }
+  .al.info { --acc:#4059fd; --bg:#eceeff; --on:#2d3eb1; }
+  .al.success { --acc:#16a34a; --bg:#dcfce7; --on:#166534; }
+  .al.error { --acc:#dc2626; --bg:#fee2e2; --on:#991b1b; }
+  .al.warning { --acc:#eab308; --bg:#fef3c7; --on:#92400e; }
+  .swatch { display:inline-block; width:12px; height:12px; border-radius:3px; border:1px solid rgba(0,0,0,.15); vertical-align:-1px; margin-right:4px; }
+  .anat { position: relative; padding: 34px 0; margin: 0 44px; }
+  .pin { position: absolute; width: 20px; height: 20px; border-radius: 50%; background: var(--color-text-default); color: #fff; font-size: 12px; font-weight: 500; display: grid; place-items: center; z-index: 2; box-shadow: 0 0 0 2px #fff; }
+  .ghost { border: 1.5px dashed var(--color-border-default); border-radius: 8px; padding: 12px 16px; margin-top: 4px; color: var(--color-text-secondary); font-size: 13px; }
+  @media (max-width: 1240px) { .spec { margin: 0 auto; padding: 24px; border-radius: 0; } .cols { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<main class="spec" id="alert-spec">
+
+  <header class="header">
+    <div class="eyebrow">Pharo Design System · Componentes</div>
+    <h1 class="title">Alert</h1>
+    <p class="desc" style="margin:0">Spec del component set <code>Alert</code> (página Alert): mensaje contextual en línea con franja de acento, ícono, título y mensaje, en 4 tipos (Info, Success, Error, Warning).</p>
+    <div class="meta">
+      <span class="chip">Component set 782:1946</span>
+      <span class="chip">4 variantes · 3 propiedades de texto/booleano</span>
+      <span class="chip">Ancho de referencia: 744 px</span>
+      <span class="chip">Código: todavía no existe</span>
+      <span class="chip">Actualizado 23/10/2026</span>
+    </div>
+  </header>
+
+  <section class="card" id="s01">
+    <div class="st"><span class="num">01</span><h2>Qué es</h2></div>
+    <p><code>Alert</code> es un mensaje contextual en línea, con franja de acento, ícono, título y mensaje, que informa un resultado o un estado sin interrumpir lo que la persona está haciendo.</p>
+  </section>
+
+  <section class="card" id="s02">
+    <div class="st"><span class="num">02</span><h2>Cuándo usarlo</h2></div>
+    <ul>
+      <li><span>Para <strong>confirmar que una acción terminó bien</strong> (<code>Success</code>), por ejemplo "Solicitud enviada" después de enviar una solicitud de giro.</span></li>
+      <li><span>Para <strong>avisar de un error que se resuelve sin salir de la pantalla</strong> (<code>Error</code>), como "Hay 3 campos con errores" al enviar un formulario con validaciones pendientes.</span></li>
+      <li><span>Para <strong>advertir de algo que requiere atención pero no bloquea</strong> (<code>Warning</code>), por ejemplo "El buque ya tiene una solicitud abierta".</span></li>
+      <li><span>Para dar <strong>contexto neutro</strong> (<code>Info</code>) sobre lo que se ve, como "Los datos del buque se completaron automáticamente y se pueden editar".</span></li>
+      <li><span>Un mensaje a la vez, ubicado justo encima del contenido al que se refiere.</span></li>
+    </ul>
+  </section>
+
+  <section class="card" id="s03">
+    <div class="st"><span class="num">03</span><h2>Cuándo no usarlo</h2></div>
+    <ul>
+      <li><span><em>No usar para una sección que todavía no tiene datos</em> → usar <code>Empty State</code>.</span></li>
+      <li><span><em>No usar para una confirmación que exige decidir</em> (acción irreversible, dato esencial) → usar <code>Dialog</code>.</span></li>
+      <li><span><em>No usar para el error de un solo campo</em> → usar el <code>error</code> y el <code>helperText</code> del <code>TextField</code>.</span></li>
+      <li><span><em>No usar para una etiqueta de estado dentro de una fila o una grilla</em> → usar <code>Badge</code>.</span></li>
+      <li><span><em>No apilar varios Alert en la misma pantalla</em>: se pierde la prioridad → resumir en un solo mensaje.</span></li>
+    </ul>
+  </section>
+
+  <section class="card" id="s04">
+    <div class="st"><span class="num">04</span><h2>Variantes</h2></div>
+    <p><code>Alert</code> tiene una sola propiedad de variante, <code>Type</code>, y un único tamaño. Cada tipo cambia los colores, la forma del ícono y el glifo.</p>
+    <table>
+      <thead><tr><th>Variante</th><th>Colores (fondo · texto · acento)</th><th>Ícono</th><th>Para qué sirve</th></tr></thead>
+      <tbody>
+        <tr><td><code>Type=Info</code></td><td><span class="swatch" style="background:#eceeff"></span><code>#eceeff</code> · <code>#2d3eb1</code> · <code>#4059fd</code></td><td>Rombo azul con "i"</td><td>Contexto neutro o novedad, sin acción obligatoria.</td></tr>
+        <tr><td><code>Type=Success</code></td><td><span class="swatch" style="background:#dcfce7"></span><code>#dcfce7</code> · <code>#166534</code> · <code>#16a34a</code></td><td>Sello verde con tilde</td><td>Una acción terminó bien.</td></tr>
+        <tr><td><code>Type=Error</code></td><td><span class="swatch" style="background:#fee2e2"></span><code>#fee2e2</code> · <code>#991b1b</code> · <code>#dc2626</code></td><td>Triángulo rojo con "!"</td><td>Algo falló o falta corregir datos.</td></tr>
+        <tr><td><code>Type=Warning</code></td><td><span class="swatch" style="background:#fef3c7"></span><code>#fef3c7</code> · <code>#92400e</code> · <code>#eab308</code></td><td>Círculo amarillo con "!"</td><td>Algo necesita atención pero no bloquea.</td></tr>
+      </tbody>
+    </table>
+    <div class="stage">
+      <span class="lbl">Referencia visual — los 4 tipos</span>
+      <div class="al info"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="3" transform="rotate(45 10 10)" fill="#4059fd"/><circle cx="10" cy="6.6" r="1" fill="#fff"/><rect x="9.2" y="8.6" width="1.6" height="5" rx=".8" fill="#fff"/></svg></span><div class="tx"><b>Heads up!</b><span>Everything seems to be in order.</span></div></div><div class="al success"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1l2.2 1.6 2.7-.1 1 2.5 2.2 1.6-.8 2.6.8 2.6-2.2 1.6-1 2.5-2.7-.1L10 19l-2.2-1.6-2.7.1-1-2.5L1.9 13.4l.8-2.6-.8-2.6 2.2-1.6 1-2.5 2.7.1z" fill="#16a34a"/><path d="M6.6 10.2l2.4 2.4 4.4-4.6" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="tx"><b>Heads up!</b><span>Everything seems to be in order.</span></div></div><div class="al error"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1.5l9 16H1z" fill="#dc2626" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/><rect x="9.2" y="7.2" width="1.6" height="5" rx=".8" fill="#fff"/><circle cx="10" cy="14.6" r=".9" fill="#fff"/></svg></span><div class="tx"><b>Heads up!</b><span>Everything seems to be in order.</span></div></div><div class="al warning"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#eab308"/><rect x="9.2" y="5.4" width="1.6" height="5.6" rx=".8" fill="#fff"/><circle cx="10" cy="13.8" r=".95" fill="#fff"/></svg></span><div class="tx"><b>Heads up!</b><span>Everything seems to be in order.</span></div></div>
+    </div>
+  </section>
+
+  <section class="card" id="s05">
+    <div class="st"><span class="num">05</span><h2>Estados</h2></div>
+    <p><code>Alert</code> es informativo y no interactivo: solo tiene un estado visual.</p>
+    <ul>
+      <li><span><strong>Default:</strong> franja de 3 px, ícono, título y mensaje. Es el único estado dibujado.</span></li>
+      <li><span><strong>Hover, Focus, Pressed:</strong> no aplican; el componente no se puede enfocar ni clickear.</span></li>
+      <li><span><strong>Disabled:</strong> no aplica; un mensaje no se deshabilita.</span></li>
+      <li><span><strong>Con acción:</strong> la propiedad <code>Show action</code> existe, pero no hay ninguna capa asociada: hoy no muestra nada. <span class="assume">[Supuesto — validar]</span> la acción prevista es un <code>Button</code> Outline, según la descripción del componente.</span></li>
+      <li><span><strong>Cerrable (dismissed):</strong> no existe. <span class="assume">[Supuesto — validar]</span> si hace falta cerrarlo.</span></li>
+    </ul>
+    <h3>Matriz Tipo × Estado</h3>
+    <table>
+      <thead><tr><th>Variante</th><th class="c">Default</th><th class="c">Con acción</th><th class="c">Cerrable</th></tr></thead>
+      <tbody>
+        <tr><td><code>Type=Info</code></td><td class="c"><span class="yes">✓</span></td><td class="c"><span class="no">✗</span></td><td class="c"><span class="no">✗</span></td></tr><tr><td><code>Type=Success</code></td><td class="c"><span class="yes">✓</span></td><td class="c"><span class="no">✗</span></td><td class="c"><span class="no">✗</span></td></tr><tr><td><code>Type=Error</code></td><td class="c"><span class="yes">✓</span></td><td class="c"><span class="no">✗</span></td><td class="c"><span class="no">✗</span></td></tr><tr><td><code>Type=Warning</code></td><td class="c"><span class="yes">✓</span></td><td class="c"><span class="no">✗</span></td><td class="c"><span class="no">✗</span></td></tr>
+      </tbody>
+    </table>
+    <p><strong>Huecos:</strong> la acción opcional está prometida (propiedad y descripción) pero no dibujada, y no hay forma de cerrar el mensaje.</p>
+  </section>
+
+  <section class="card" id="s06">
+    <div class="st"><span class="num">06</span><h2>Anatomía</h2></div>
+    <div class="stage">
+      <div class="anat" aria-hidden="true">
+        <span class="pin" style="left:-34px;top:60px">2</span><span class="pin" style="left:12px;top:6px">3</span><span class="pin" style="left:64px;top:6px">4</span><span class="pin" style="right:-34px;top:60px">6</span><span class="pin" style="left:64px;bottom:6px">5</span><span class="pin" style="left:50%;bottom:6px">1</span>
+        <div class="al info"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="3" transform="rotate(45 10 10)" fill="#4059fd"/><circle cx="10" cy="6.6" r="1" fill="#fff"/><rect x="9.2" y="8.6" width="1.6" height="5" rx=".8" fill="#fff"/></svg></span><div class="tx"><b>Heads up!</b><span>Everything seems to be in order.</span></div></div>
+      </div>
+    </div>
+    <ol>
+      <li><span><strong>Contenedor</strong> (raíz de cada variante, <code>Type=…</code>) — obligatorio. Frame horizontal de 744 px de ancho, padding <code>16</code> y 16 px entre ícono y texto; esquinas rectas. Fondo <code>color/&lt;tipo&gt;/subtle</code>.</span></li>
+      <li><span><strong>Franja de acento</strong> — obligatoria. Borde izquierdo de 3 px (<code>color/&lt;tipo&gt;/default</code>; en Info, <code>color/primary/default</code>); sin borde en los otros tres lados.</span></li>
+      <li><span><strong>Ícono</strong> (<code>Icon</code>, 20×20) — obligatorio. Se arma con una forma distinta por tipo (<code>Shape</code>) y un glifo blanco (<code>Glyph</code>, <code>Dot</code>). No es una instancia de la página Icon.</span></li>
+      <li><span><strong>Título</strong> (<code>Title</code>, texto) — obligatorio. 16 px, Semi Bold, color <code>color/&lt;tipo&gt;/on-subtle</code>. Propiedad de texto <code>Title</code>.</span></li>
+      <li><span><strong>Mensaje</strong> (<code>Message</code>, texto) — obligatorio. 16 px, Regular, mismo color que el título. Propiedad de texto <code>Message</code>.</span></li>
+      <li><span><strong>Acción</strong> — opcional. Controlada por <code>Show action</code>, pero <strong>no existe la capa</strong> en ninguna variante. <span class="assume">[Supuesto — validar]</span></span></li>
+    </ol>
+    <p>Título y mensaje van en un frame vertical (<code>Text</code>) con 4 px entre sí; el ícono se centra verticalmente.</p>
+  </section>
+
+  <section class="card" id="s07">
+    <div class="st"><span class="num">07</span><h2>Propiedades (Figma)</h2></div>
+    <p>Leídas del archivo (<code>componentPropertyDefinitions</code>) del component set <code>Alert</code>.</p>
+    <table>
+      <thead><tr><th>Propiedad</th><th>Tipo (Figma)</th><th>Valores</th><th>Default</th><th>Notas</th></tr></thead>
+      <tbody>
+        <tr><td><code>Type</code></td><td>Variant</td><td><code>Info</code> · <code>Success</code> · <code>Error</code> · <code>Warning</code></td><td><code>Info</code></td><td>Define colores, forma del ícono y glifo.</td></tr>
+        <tr><td><code>Title</code></td><td>Text</td><td>texto libre</td><td><code>Heads up!</code></td><td>Una línea corta; en la capa <code>Title</code>.</td></tr>
+        <tr><td><code>Message</code></td><td>Text</td><td>texto libre</td><td><code>Everything seems to be in order.</code></td><td>Puede ocupar más de una línea; en la capa <code>Message</code>.</td></tr>
+        <tr><td><code>Show action</code></td><td>Boolean</td><td><code>true</code> · <code>false</code></td><td><code>true</code></td><td><strong>Sin capa conectada:</strong> activarla o no da el mismo resultado.</td></tr>
+      </tbody>
+    </table>
+    <h3>Combinaciones inválidas</h3>
+    <ul>
+      <li><span>No hay combinaciones inválidas entre propiedades.</span></li>
+      <li><span><code>Show action=true</code> (el default) no muestra ninguna acción: una instancia nueva se ve igual con el valor en <code>false</code>.</span></li>
+    </ul>
+  </section>
+
+  <section class="card" id="s08">
+    <div class="st"><span class="num">08</span><h2>Reglas de uso</h2></div>
+    <div class="cols">
+      <div class="col do">
+        <h3>Hacer</h3>
+        <ul>
+          <li><span>Elegir el <code>Type</code> por significado: Success = terminó bien, Error = hay que corregir, Warning = atención sin bloqueo, Info = contexto.</span></li>
+          <li><span>Escribir un <strong>título corto</strong> (2 a 5 palabras) y un mensaje de una o dos frases que diga qué pasó y qué hacer.</span></li>
+          <li><span>Colocarlo <strong>encima del contenido</strong> al que se refiere, a todo el ancho de su contenedor.</span></li>
+          <li><span>Mostrar <strong>un solo Alert por pantalla</strong>, o dos como máximo si son de distinto tipo.</span></li>
+          <li><span>Usar solo tokens del kit (<code>color/&lt;tipo&gt;/subtle</code>, <code>on-subtle</code>, <code>default</code>).</span></li>
+          <li><span>Ubicar el foco en el primer campo con error cuando el Alert resume una validación.</span></li>
+        </ul>
+      </div>
+      <div class="col dont">
+        <h3>No hacer</h3>
+        <ul>
+          <li><span>Usar el color como único indicador: el ícono y el título deben decir el tipo.</span></li>
+          <li><span>Escribir mensajes largos o varios párrafos.</span></li>
+          <li><span>Usar Error para algo que no es un error, solo para llamar la atención.</span></li>
+          <li><span>Reemplazar el estado de un campo con un Alert; cada campo muestra su propio error.</span></li>
+          <li><span>Dejar un Alert de Success visible indefinidamente después de la acción.</span></li>
+          <li><span>Cambiar la franja, el fondo o los colores del texto por fuera de los tokens.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="s09">
+    <div class="st"><span class="num">09</span><h2>Notas de accesibilidad</h2></div>
+    <p>Patrón de referencia: <strong>WAI-ARIA APG — Alert Pattern</strong>. <span class="assume">[Supuesto — validar]</span> el componente todavía no existe en código; lo siguiente es la propuesta.</p>
+    <h3>Teclado</h3>
+    <table>
+      <thead><tr><th>Tecla</th><th>Acción</th></tr></thead>
+      <tbody>
+        <tr><td><code>Tab</code> / <code>Shift+Tab</code></td><td>El Alert no recibe foco. Si lleva una acción, el <code>Button</code> entra en el orden de foco, después del texto.</td></tr>
+        <tr><td><code>Enter</code> / <code>Espacio</code></td><td>Activa la acción, solo si existe.</td></tr>
+        <tr><td><code>Esc</code></td><td>No aplica, salvo que se agregue un botón de cerrar.</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Orden de foco:</strong> el Alert no mueve el foco al aparecer. Ante un error de validación, el foco va al primer campo con error, no al Alert.</p>
+    <h3>Lector de pantalla</h3>
+    <ul>
+      <li><span><code>Error</code> y <code>Warning</code>: <code>role="alert"</code> (anuncio inmediato) cuando aparecen después de una acción.</span></li>
+      <li><span><code>Info</code> y <code>Success</code>: <code>role="status"</code> (anuncio sin interrumpir).</span></li>
+      <li><span>Un Alert que ya estaba al cargar la pantalla no necesita <code>role</code> de aviso: se lee en el orden normal.</span></li>
+      <li><span>El ícono es decorativo (<code>aria-hidden</code>), así que el tipo debe estar en el texto: agregar un prefijo oculto ("Error:", "Advertencia:") o decirlo en el título. Se lee: "Error, hay 3 campos con errores".</span></li>
+    </ul>
+    <h3>Visual</h3>
+    <table>
+      <thead><tr><th>Elemento</th><th>Combinación</th><th>Contraste</th><th>Criterio</th></tr></thead>
+      <tbody>
+        <tr><td>Texto Info</td><td><code>#2d3eb1</code> sobre <code>#eceeff</code></td><td>7,49 : 1</td><td><span class="yes">✓</span> AA texto (4,5)</td></tr>
+        <tr><td>Texto Success</td><td><code>#166534</code> sobre <code>#dcfce7</code></td><td>6,49 : 1</td><td><span class="yes">✓</span> AA texto</td></tr>
+        <tr><td>Texto Error</td><td><code>#991b1b</code> sobre <code>#fee2e2</code></td><td>6,80 : 1</td><td><span class="yes">✓</span> AA texto</td></tr>
+        <tr><td>Texto Warning</td><td><code>#92400e</code> sobre <code>#fef3c7</code></td><td>6,37 : 1</td><td><span class="yes">✓</span> AA texto</td></tr>
+        <tr><td>Glifo del ícono</td><td>blanco sobre el color de acento</td><td>Info 5,17 · Success 3,30 · Error 4,83 · Warning <strong>1,92</strong></td><td><span class="no">✗</span> Warning no llega a 3:1</td></tr>
+        <tr><td>Franja e ícono sobre el fondo</td><td>acento sobre el fondo del tipo</td><td>Info 4,49 · Success 3,00 · Error 3,95 · Warning <strong>1,72</strong></td><td><span class="no">✗</span> Warning no llega a 3:1</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><span><strong>No depende solo del color:</strong> cada tipo tiene una forma de ícono distinta (rombo, sello, triángulo, círculo) y un título.</span></li>
+      <li><span><strong>Área táctil:</strong> no aplica salvo que lleve una acción; el <code>Button</code> ya mide 32,8 px de alto. <span class="assume">[Supuesto — validar]</span> el mínimo recomendado de 44×44.</span></li>
+      <li><span><strong>Movimiento:</strong> aparece sin animación; si se agrega una entrada, respetar <code>prefers-reduced-motion</code>.</span></li>
+    </ul>
+  </section>
+
+  <section class="card" id="s10">
+    <div class="st"><span class="num">10</span><h2>Componentes átomo relacionados</h2></div>
+    <h3>Usa internamente</h3>
+    <ul>
+      <li><span>Forma y glifo del ícono dibujados dentro del componente (<code>Shape</code>, <code>Glyph</code>, <code>Dot</code>); no usa la página Icon.</span></li>
+      <li><span><code>Button</code> Outline como acción opcional (prevista, no dibujada).</span></li>
+      <li><span>Colores de las colecciones <code>color/info</code>, <code>color/success</code>, <code>color/warning</code> y <code>color/danger</code>.</span></li>
+    </ul>
+    <h3>Hermanos / alternativos</h3>
+    <table>
+      <thead><tr><th>Componente</th><th>Elegirlo cuando…</th></tr></thead>
+      <tbody>
+        <tr><td><code>Empty State</code></td><td>Una sección no tiene datos todavía y el mensaje reemplaza al contenido.</td></tr>
+        <tr><td><code>Dialog</code></td><td>Hay que pedir un dato esencial o confirmar algo que bloquea el resto de la pantalla.</td></tr>
+        <tr><td><code>TextField</code></td><td>El error pertenece a un solo campo (<code>error</code> + <code>helperText</code>).</td></tr>
+        <tr><td><code>Badge</code></td><td>Se necesita una etiqueta de estado corta dentro de una fila.</td></tr>
+      </tbody>
+    </table>
+    <div class="stage">
+      <span class="lbl">Uso real propuesto — al enviar un formulario con errores</span>
+      <div class="al error"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1.5l9 16H1z" fill="#dc2626" stroke="#dc2626" stroke-width="1.5" stroke-linejoin="round"/><rect x="9.2" y="7.2" width="1.6" height="5" rx=".8" fill="#fff"/><circle cx="10" cy="14.6" r=".9" fill="#fff"/></svg></span><div class="tx"><b>Hay 3 campos con errores</b><span>Revisá las secciones marcadas en rojo antes de enviar la solicitud.</span></div></div>
+      <div class="ghost">Formulario · Form Section …</div>
+    </div>
+  </section>
+
+  <section class="card" id="pend">
+    <div class="st"><h2>Pendientes</h2></div>
+    <ul>
+      <li><span><strong>Propiedad <code>Show action</code> sin capa:</strong> dibujar el botón de acción o quitar la propiedad.</span></li>
+      <li><span><strong>Contraste de Warning:</strong> el acento <code>#eab308</code> y el glifo blanco no llegan a 3:1; usar un amarillo más oscuro para la franja y el ícono. <span class="assume">[Supuesto — validar]</span></span></li>
+      <li><span><strong>Cerrable:</strong> decidir si el Alert se puede cerrar y cómo se anuncia.</span></li>
+      <li><span><strong>Texto de 16 px:</strong> el resto del kit usa 14 px en mensajes; confirmar con diseño.</span></li>
+      <li><span><strong>Ícono propio:</strong> las formas del ícono no están en la página Icon; evaluar crearlas allí.</span></li>
+      <li><span><strong>Handoff dev:</strong> falta la página <code>Alert - Handoff Dev</code>.</span></li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

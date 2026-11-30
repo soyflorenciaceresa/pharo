@@ -2,12 +2,12 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import FileUpload from '../../../components/FileUpload/FileUpload.jsx';
 import Badge from '../../../components/Badge/Badge.jsx';
-import ChildItemModal from './ChildItemModal.jsx';
+import ChildItemDialog from './ChildItemDialog.jsx';
 import { HUMAN_RESOURCES_SIDEBAR_PROPS } from '../../../config/sidebars/human-resources.js';
 import { USUARIOS } from '../../../config/purchasesFondosFijos.js';
 import styles from './Maestro.module.css';
@@ -62,7 +62,7 @@ export default function PersonalFormulario({ truckshiftRows = {}, onSaveTruckshi
   const [funciones, setFunciones] = useState(existing?.funciones ?? []);
   const [familia, setFamilia] = useState(existing?.familia ?? []);
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null);
+  const [dialog, setDialog] = useState(null);
 
   const common = {
     sidebar: HUMAN_RESOURCES_SIDEBAR_PROPS, activeHref: HREF, onNavigate: navigate, onSearch,
@@ -83,7 +83,7 @@ export default function PersonalFormulario({ truckshiftRows = {}, onSaveTruckshi
     if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
   }
   const text = (key, label, extra = {}) => <TextField label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} {...extra} />;
-  const select = (key, label, options) => <Select label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={options} placeholder="Seleccionar..." disabled={isView} />;
+  const select = (key, label, options) => <Dropdown label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={options} placeholder="Seleccionar..." disabled={isView} />;
 
   function handleSave() {
     const next = {};
@@ -127,14 +127,14 @@ export default function PersonalFormulario({ truckshiftRows = {}, onSaveTruckshi
   };
 
   function submit(v) {
-    const def = DEFS[modal.kind];
-    if (def.list.some((r) => r.id !== modal.id && def.same(r, v))) return 'Ya está cargado';
-    let item = { ...v, id: modal.id ?? Date.now() };
+    const def = DEFS[dialog.kind];
+    if (def.list.some((r) => r.id !== dialog.id && def.same(r, v))) return 'Ya está cargado';
+    let item = { ...v, id: dialog.id ?? Date.now() };
     def.set((prev) => {
-      const base = modal.id ? prev.map((r) => (r.id === modal.id ? item : r)) : [...prev, item];
-      return modal.kind === 'funcion' && item.principal ? base.map((r) => (r.id === item.id ? r : { ...r, principal: false })) : base;
+      const base = dialog.id ? prev.map((r) => (r.id === dialog.id ? item : r)) : [...prev, item];
+      return dialog.kind === 'funcion' && item.principal ? base.map((r) => (r.id === item.id ? r : { ...r, principal: false })) : base;
     });
-    setModal(null);
+    setDialog(null);
     return null;
   }
 
@@ -142,10 +142,10 @@ export default function PersonalFormulario({ truckshiftRows = {}, onSaveTruckshi
   const gridBlock = (kind, title, columns) => {
     const def = DEFS[kind];
     return {
-      type: 'grid', title, onAdd: isView ? undefined : () => setModal({ kind }),
+      type: 'grid', title, onAdd: isView ? undefined : () => setDialog({ kind }),
       columns, rows: def.list, emptyMessage: 'Sin datos para mostrar.',
       actions: isView ? [] : [
-        { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal({ kind, ...row }) },
+        { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog({ kind, ...row }) },
         { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => def.set((prev) => prev.filter((r) => r.id !== row.id)) },
       ],
     };
@@ -165,7 +165,7 @@ export default function PersonalFormulario({ truckshiftRows = {}, onSaveTruckshi
                 <FormRow columns={2}>{text('nombre', 'Nombre *')}{text('apellido', 'Apellido *')}</FormRow>
                 <FormRow>{text('documento', 'Documento *', { inputMode: 'numeric', maxLength: 8 })}{text('cuil', 'Identificación fiscal')}{text('legajo', 'Legajo')}</FormRow>
                 <FormRow>{text('nacimiento', 'Fecha de nacimiento', { type: 'date' })}{select('estadoCivil', 'Estado civil', ESTADOS_CIVILES)}{select('sexo', 'Sexo', SEXOS)}</FormRow>
-                <FormRow columns={2}><FileUpload label="Imagen" value={values.imagen} onChange={(e) => set('imagen', e.target.files?.[0]?.name ?? '')} accept="image/*" disabled={isView} /></FormRow>
+                <FormRow columns={2}><FileUpload label="Imagen" value={values.imagen} onChange={(e) => set('imagen', e.target.files?.[0]?.name ?? '')} onRemove={() => set('imagen', '')} accept="image/*" disabled={isView} /></FormRow>
                 <Checkbox label="Inactivo" checked={inactivo} onChange={(e) => setInactivo(e.target.checked)} disabled={isView} />
               </>
             ),
@@ -218,7 +218,7 @@ export default function PersonalFormulario({ truckshiftRows = {}, onSaveTruckshi
           { id: 'familia', label: 'Grupo familiar', blocks: [gridBlock('familiar', 'Grupo familiar', [{ key: 'parentesco', label: 'Parentesco', width: 130 }, { key: 'nombre', label: 'Nombre' }, { key: 'apellido', label: 'Apellido' }, { key: 'documento', label: 'Número de documento', width: 170 }, { key: 'nacimiento', label: 'Fecha de nacimiento', width: 170 }, { key: 'activo', label: 'Activo', width: 110, render: (r) => yesNo(r.activo) }])] },
         ]}
       />
-      {modal && <ChildItemModal key={`${modal.kind}-${modal.id ?? 'new'}`} title={DEFS[modal.kind].title} fields={DEFS[modal.kind].fields} initial={modal.id ? modal : undefined} onClose={() => setModal(null)} onSubmit={submit} />}
+      {dialog && <ChildItemDialog key={`${dialog.kind}-${dialog.id ?? 'new'}`} title={DEFS[dialog.kind].title} fields={DEFS[dialog.kind].fields} initial={dialog.id ? dialog : undefined} onClose={() => setDialog(null)} onSubmit={submit} />}
     </>
   );
 }

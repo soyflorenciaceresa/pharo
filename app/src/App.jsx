@@ -577,7 +577,7 @@ export default function App() {
   // que ALL_MODULES), alcanza con esto. Se pasa a TODAS las pantallas (mismo
   // criterio que rows/activeCompanyId) — cada Home lo filtra a los ítems de
   // SU propio sidebar (ver utils/favorites.js), y cada pantalla principal de
-  // un maestro/proceso que tenga `ToggleIcon` (ver LayoutMaestroDataGrid)
+  // un maestro/proceso que tenga `ToggleButton` (ver LayoutMaestroDataGrid)
   // lee/escribe su propio href acá.
   const [favoriteHrefs, setFavoriteHrefs] = useState([]);
   const { Component: Screen, params, extraProps } = resolveRoute(path);

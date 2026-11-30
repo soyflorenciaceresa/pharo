@@ -2,8 +2,8 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import { BILLING_SIDEBAR_PROPS } from '../../../config/sidebars/billing.js';
 import { IMPUESTOS, COMPROBANTES } from '../../../config/billingImpositivas.js';
@@ -16,7 +16,7 @@ const TITLES = { create: 'Crear Condición impositiva', view: 'Visualizar Condic
 // secciones: dos grupos del mismo contexto — "Datos generales" y "Comprobantes
 // asociados" (los 6 comprobantes que se emiten con esta condición) — en vez de
 // una sola card con 11 campos mezclados. "Inactivo" va al final de la última
-// sección (estado del registro). Los comprobantes son `Select` filtrados por tipo
+// sección (estado del registro). Los comprobantes son `Dropdown` filtrados por tipo
 // (el original: código + denominación + lookup); pendiente: selector con búsqueda.
 const EMPTY = {
   codigo: '', denominacion: '', impuesto: '', codigoFiscal: '',
@@ -60,7 +60,7 @@ export default function CondicionImpositivaFormulario({ onNavigate, onSearch, co
     <TextField label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} {...extra} />
   );
   const comprobante = (key, label) => (
-    <Select label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={COMPROBANTES[key]} placeholder="Seleccionar comprobante..." disabled={isView} />
+    <Dropdown label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={COMPROBANTES[key]} placeholder="Seleccionar comprobante..." disabled={isView} />
   );
 
   function handleSave() {
@@ -101,7 +101,7 @@ export default function CondicionImpositivaFormulario({ onNavigate, onSearch, co
               <FormRow>
                 {text('codigo', 'Código *')}
                 {text('denominacion', 'Denominación *')}
-                <Select label="Impuestos" value={values.impuesto} onChange={(e) => set('impuesto', e.target.value)} options={IMPUESTOS} placeholder="Seleccionar impuesto..." disabled={isView} />
+                <Dropdown label="Impuestos" value={values.impuesto} onChange={(e) => set('impuesto', e.target.value)} options={IMPUESTOS} placeholder="Seleccionar impuesto..." disabled={isView} />
               </FormRow>
               <FormRow>{text('codigoFiscal', 'Código fiscal')}</FormRow>
             </>

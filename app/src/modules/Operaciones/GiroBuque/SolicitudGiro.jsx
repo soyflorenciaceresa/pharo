@@ -2,10 +2,9 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import SelectWithOther, { OTHER_VALUE } from '../../../components/SelectWithOther/SelectWithOther.jsx';
-import SectionIndex from '../../../components/SectionIndex/SectionIndex.jsx';
-import Message from '../../../components/Message/Message.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown, { OTHER_VALUE } from '../../../components/Input/Dropdown/Dropdown.jsx';
+import Alert from '../../../components/Alert/Alert.jsx';
 import { OPERACIONES_SIDEBAR_PROPS } from '../../../config/sidebars/operaciones.js';
 import {
   BUQUES_MAESTRO, ARMADORES, AGENTES_ADUANEROS, OTROS_AGENTES, CLIENTES_FACTURACION,
@@ -17,9 +16,8 @@ const TITLES = { create: 'Solicitud de giro buque', view: 'Visualizar solicitud 
 
 // Solicitud de giro buque (Ports → Giro buque). Rediseño de un proceso del
 // sistema anterior, con TODOS sus campos (no se quitó ninguno). Una sola página
-// (plantilla M-02 + 2 Accordion opcionales) con un índice de secciones fijo que
-// da orientación y progreso — alternativa al wizard, que no conviene mientras
-// el formulario también se use para editar/duplicar borradores.
+// (plantilla M-02 + 2 Accordion opcionales) — alternativa al wizard, que no conviene
+// mientras el formulario también se use para editar/duplicar borradores.
 //
 // ⚠️ Supuestos a confirmar con el área: (1) obligatorios — Buque, F/H arribo rada
 // Rosario, F/H estimativa zarpada, Producto, Agente marítimo aduanero, E-mail;
@@ -130,11 +128,12 @@ export default function SolicitudGiro({ onNavigate, onSearch, giros = [], onCrea
     <TextField label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} {...extra} />
   );
   const lookup = (key, label, options, extra = {}) => (
-    <SelectWithOther
+    <Dropdown
+      allowOther
       label={label}
       options={options}
       value={values[key]}
-      onChange={(v) => (key === 'buque' ? setBuque(v) : key === 'armador' ? setArmador(v) : set(key, v))}
+      onChange={(e) => { const v = e.target.value; return key === 'buque' ? setBuque(v) : key === 'armador' ? setArmador(v) : set(key, v); }}
       otherValue={values[`${key}Otro`]}
       onOtherChange={(t) => set(`${key}Otro`, t)}
       disabled={isView}
@@ -144,19 +143,7 @@ export default function SolicitudGiro({ onNavigate, onSearch, giros = [], onCrea
     />
   );
 
-  // ── Estado de cada sección (índice) ───────────────────────────────────────
-  const filledSection = {
-    viaje: Boolean(values.fhRada && values.fhZarpada),
-    buque: lookupFilled(values, 'buque'),
-    agentes: lookupFilled(values, 'agente193'),
-    carga: lookupFilled(values, 'producto'),
-    calados: SECTION_FIELDS.calados.every((k) => values[k].trim()),
-    solicitante: Boolean(values.email.trim()),
-  };
-  const sectionStatus = (id) => {
-    if (attempted && SECTION_FIELDS[id].some((k) => errors[k])) return 'error';
-    return filledSection[id] ? 'complete' : 'pending';
-  };
+  // Secciones del formulario: al enviar con errores se hace scroll a la primera que tenga alguno.
   const SECTIONS = [
     { id: 'sec-viaje', key: 'viaje', label: 'Datos del viaje' },
     { id: 'sec-buque', key: 'buque', label: 'Información del buque' },
@@ -194,9 +181,10 @@ export default function SolicitudGiro({ onNavigate, onSearch, giros = [], onCrea
 
   const belowHeader = (
     <>
-      <SectionIndex sections={SECTIONS.map((s) => ({ id: s.id, label: s.label, status: sectionStatus(s.key) }))} />
       {attempted && errorCount > 0 && (
-        <Message icon="bi-star" title={`Hay ${errorCount} ${errorCount === 1 ? 'campo' : 'campos'} para revisar`} message="Los marcamos en rojo en cada sección. La solicitud no se envía hasta corregirlos." />
+        <Alert type="error" placement="section" closable={false} title={`Hay ${errorCount} ${errorCount === 1 ? 'campo' : 'campos'} para revisar`}>
+          Los marcamos en rojo en cada sección. La solicitud no se envía hasta corregirlos.
+        </Alert>
       )}
     </>
   );
@@ -234,7 +222,7 @@ export default function SolicitudGiro({ onNavigate, onSearch, giros = [], onCrea
           id: 'sec-buque', type: 'form', title: 'Información del buque',
           children: (
             <>
-              {fromMaster && <Message icon="bi-star" title="Datos completados desde el maestro" message="Podés ajustarlos para este viaje." />}
+              {fromMaster && <Alert type="info" placement="section" closable={false} title="Datos completados desde el maestro">Podés ajustarlos para este viaje.</Alert>}
               <FormRow>
                 {lookup('buque', 'Buque *', BUQUES_MAESTRO, { placeholder: 'Seleccionar buque...' })}
                 {text('propietario', 'Propietario del buque')}

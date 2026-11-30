@@ -1,7 +1,7 @@
 import { getIconMarkup } from '../icons/icons.jsx';
 
 // Mismos dos tokens que usa el badge del isotipo en el Sidebar
-// (`.brandIconBox[data-accent]` en Sidebar.module.css: fondo "-subtle" +
+// (`.moduleIcon[data-accent]` en ModuleIcon.module.css: fondo "-subtle" +
 // color sólido) — hardcodeados en hex acá porque un favicon es una imagen
 // standalone (data URI), no puede leer las custom properties de tokens.css
 // del documento. Si se agrega un accent nuevo al Sidebar, agregarlo acá
@@ -15,8 +15,8 @@ const ACCENT_COLORS = {
   cyan: { bg: '#cffafe', fg: '#0891b2' },
   pink: { bg: '#fce7f3', fg: '#db2777' },
   indigo: { bg: '#e0e7ff', fg: '#4f46e5' },
-  // Mismo caso que `.brandIconBox[data-accent="neutral"]` en
-  // Sidebar.module.css — no es uno de los 8 accents con nombre propio, usa
+  // Mismo caso que `.moduleIcon[data-accent='neutral']` en
+  // ModuleIcon.module.css — no es uno de los 8 accents con nombre propio, usa
   // los mismos hex que --color-surface-selected/--color-text-secondary.
   neutral: { bg: '#f1f2f4', fg: '#6a7883' },
 };

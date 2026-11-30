@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import LayoutBase from '../LayoutBase/LayoutBase.jsx';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
-import FormContainer from '../../components/FormContainer/FormContainer.jsx';
+import Form from '../../components/Form/Form.jsx';
 import ChildGridSection from '../../components/ChildGridSection/ChildGridSection.jsx';
 import Accordion from '../../components/Accordion/Accordion.jsx';
 import Tabs from '../../components/Tabs/Tabs.jsx';
@@ -102,11 +102,11 @@ function renderBlock(block, key) {
     );
   }
   const section = (
-    <FormContainer key={block.id ? undefined : key} title={block.title}>
+    <Form key={block.id ? undefined : key} title={block.title}>
       {block.children}
-    </FormContainer>
+    </Form>
   );
-  // `id` opcional: ancla para un índice de secciones (ver SectionIndex).
+  // `id` opcional: ancla de sección (scroll a la primera con error, ver SolicitudGiro).
   return block.id ? <div key={key} id={block.id} className={styles.anchor}>{section}</div> : section;
 }
 
@@ -129,7 +129,7 @@ export default function LayoutMaestroFormulario({
   tabs = [],
   defaultTab,
   onTabChange,
-  // Contenido opcional justo debajo del Page header (ej. un `Message` de contexto), antes de los bloques.
+  // Contenido opcional justo debajo del Page header (ej. un `Alert` informativo), antes de los bloques.
   belowHeader,
   // Acciones secundarias extra del Page header (ej. "Guardar borrador"), antes de Cancelar.
   secondaryActions = [],

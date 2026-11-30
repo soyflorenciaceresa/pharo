@@ -2,10 +2,10 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import Badge from '../../../components/Badge/Badge.jsx';
-import ChildItemModal from './ChildItemModal.jsx';
+import ChildItemDialog from './ChildItemDialog.jsx';
 import { HUMAN_RESOURCES_SIDEBAR_PROPS } from '../../../config/sidebars/human-resources.js';
 import styles from './Maestro.module.css';
 
@@ -19,7 +19,7 @@ const SUBGRUPO_FIELDS = [
 
 // Maestros "Grupos" y "Obras sociales" (Human Resources; la colección hija se configura con `child`). Template M-04a · cabecera + grilla: una
 // Form Section (código, denominación, inactivo) y UNA colección hija (Subgrupos:
-// código, denominación y activo) como Child Grid Section, editada en Modal.
+// código, denominación y activo) como Child Grid Section, editada en Dialog.
 // Supuestos: Código y Denominación obligatorios; el código del subgrupo no se
 // repite dentro del grupo.
 export default function GrupoFormulario({ maestro = { href: '/human-resources/grupos', label: 'Grupos' }, sidebar = HUMAN_RESOURCES_SIDEBAR_PROPS, child = CHILD_DEFAULT, truckshiftRows = {}, onSaveTruckshift, onNavigate, onSearch, params = {}, mode = 'create' }) {
@@ -35,7 +35,7 @@ export default function GrupoFormulario({ maestro = { href: '/human-resources/gr
   const [inactivo, setInactivo] = useState(existing?.estado?.label === 'Inactivo');
   const [subgrupos, setSubgrupos] = useState(existing?.[child.key] ?? []);
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null);
+  const [dialog, setDialog] = useState(null);
 
   const common = {
     sidebar, activeHref: HREF, onNavigate: navigate, onSearch,
@@ -66,10 +66,10 @@ export default function GrupoFormulario({ maestro = { href: '/human-resources/gr
 
   function submitSubgrupo(values) {
     const code = values.codigo.trim();
-    if (subgrupos.some((s) => s.codigo === code && s.id !== modal.id)) return 'Ya existe un registro con este código';
-    const item = { id: modal.id ?? Date.now(), codigo: code, denominacion: values.denominacion.trim(), activo: values.activo };
-    setSubgrupos((prev) => (modal.id ? prev.map((s) => (s.id === modal.id ? item : s)) : [...prev, item]));
-    setModal(null);
+    if (subgrupos.some((s) => s.codigo === code && s.id !== dialog.id)) return 'Ya existe un registro con este código';
+    const item = { id: dialog.id ?? Date.now(), codigo: code, denominacion: values.denominacion.trim(), activo: values.activo };
+    setSubgrupos((prev) => (dialog.id ? prev.map((s) => (s.id === dialog.id ? item : s)) : [...prev, item]));
+    setDialog(null);
     return null;
   }
 
@@ -94,7 +94,7 @@ export default function GrupoFormulario({ maestro = { href: '/human-resources/gr
           },
           {
             type: 'grid', title: child.title,
-            onAdd: isView ? undefined : () => setModal({}),
+            onAdd: isView ? undefined : () => setDialog({}),
             columns: [
               { key: 'codigo', label: 'Código', width: 160 },
               { key: 'denominacion', label: 'Denominación' },
@@ -102,13 +102,13 @@ export default function GrupoFormulario({ maestro = { href: '/human-resources/gr
             ],
             rows: subgrupos, emptyMessage: 'Sin datos para mostrar.',
             actions: isView ? [] : [
-              { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal(row) },
+              { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog(row) },
               { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => setSubgrupos((prev) => prev.filter((s) => s.id !== row.id)) },
             ],
           },
         ]}
       />
-      {modal && <ChildItemModal key={modal.id ?? 'new'} title={child.noun} fields={SUBGRUPO_FIELDS} initial={modal} onClose={() => setModal(null)} onSubmit={submitSubgrupo} />}
+      {dialog && <ChildItemDialog key={dialog.id ?? 'new'} title={child.noun} fields={SUBGRUPO_FIELDS} initial={dialog} onClose={() => setDialog(null)} onSubmit={submitSubgrupo} />}
     </>
   );
 }

@@ -2,11 +2,11 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import Badge from '../../../components/Badge/Badge.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { PURCHASES_SIDEBAR_PROPS } from '../../../config/sidebars/purchases.js';
 import { PROVEEDORES_OPT } from '../../../config/purchasesMaestros.js';
 import styles from './RetencionIibbFormulario.module.css';
@@ -24,7 +24,7 @@ const yesNo = (v) => <Badge type={v ? 'success' : 'neutral'} showDot={false}>{v 
 // Maestros "Retenciones de IIBB" (Purchases) y "Percepciones" (Billing; party = Cliente, ver props). Template M-04a · cabecera +
 // grilla: el proveedor arriba y UNA colección hija, las Zonas de entrega/retiro
 // del proveedor (con Principal, Activo y Categorías), como Child Grid Section.
-// Las filas se agregan/editan en Modal. Zonas y categorías salen de esos
+// Las filas se agregan/editan en Dialog. Zonas y categorías salen de esos
 // maestros. Una sola zona puede ser principal. Supuesto: Proveedor obligatorio.
 // Para la grilla estándar: Código = código del proveedor, Denominación = su nombre.
 export default function RetencionIibbFormulario({ maestro = DEFAULTS.maestro, sidebar = DEFAULTS.sidebar, party = DEFAULTS.party, zonasHref = DEFAULTS.zonasHref, categoriasHref = DEFAULTS.categoriasHref, truckshiftRows = {}, onSaveTruckshift, onNavigate, onSearch, params = {}, mode = 'create' }) {
@@ -40,7 +40,7 @@ export default function RetencionIibbFormulario({ maestro = DEFAULTS.maestro, si
   const [proveedor, setProveedor] = useState(existing?.proveedor ?? '');
   const [zonas, setZonas] = useState(existing?.zonas ?? []); // { id, zonaId, principal, activo, categoriaIds }
   const [error, setError] = useState('');
-  const [modal, setModal] = useState(null);
+  const [dialog, setDialog] = useState(null);
 
   const common = {
     sidebar,
@@ -79,19 +79,19 @@ export default function RetencionIibbFormulario({ maestro = DEFAULTS.maestro, si
   const zonaLabel = (id) => zonasCatalogo.find((z) => z.id === id)?.denominacion ?? '—';
   const categoriasLabel = (ids) => ids.map((id) => categoriasCatalogo.find((c) => c.id === id)?.denominacion).filter(Boolean).join(', ') || '—';
 
-  function saveModal() {
-    if (!modal.zonaId) return setModal({ ...modal, error: 'Elegí una zona' });
-    if (zonas.some((z) => z.zonaId === modal.zonaId && z.id !== modal.id)) return setModal({ ...modal, error: 'Esa zona ya está cargada' });
-    const item = { id: modal.id ?? Date.now(), zonaId: modal.zonaId, principal: modal.principal, activo: modal.activo, categoriaIds: modal.categoriaIds };
+  function saveDialog() {
+    if (!dialog.zonaId) return setDialog({ ...dialog, error: 'Elegí una zona' });
+    if (zonas.some((z) => z.zonaId === dialog.zonaId && z.id !== dialog.id)) return setDialog({ ...dialog, error: 'Esa zona ya está cargada' });
+    const item = { id: dialog.id ?? Date.now(), zonaId: dialog.zonaId, principal: dialog.principal, activo: dialog.activo, categoriaIds: dialog.categoriaIds };
     setZonas((prev) => {
-      const base = modal.id ? prev.map((z) => (z.id === modal.id ? item : z)) : [...prev, item];
+      const base = dialog.id ? prev.map((z) => (z.id === dialog.id ? item : z)) : [...prev, item];
       return item.principal ? base.map((z) => (z.id === item.id ? z : { ...z, principal: false })) : base;
     });
-    setModal(null);
+    setDialog(null);
   }
 
   const toggleCategoria = (id) =>
-    setModal((m) => ({ ...m, categoriaIds: m.categoriaIds.includes(id) ? m.categoriaIds.filter((x) => x !== id) : [...m.categoriaIds, id] }));
+    setDialog((m) => ({ ...m, categoriaIds: m.categoriaIds.includes(id) ? m.categoriaIds.filter((x) => x !== id) : [...m.categoriaIds, id] }));
 
   return (
     <>
@@ -109,14 +109,14 @@ export default function RetencionIibbFormulario({ maestro = DEFAULTS.maestro, si
             title: `Datos del ${party.label.toLowerCase()}`,
             children: (
               <FormRow columns={2}>
-                <Select label={`${party.label} *`} value={proveedor} onChange={(e) => { setProveedor(e.target.value); setError(''); }} options={party.options} placeholder="Seleccionar..." disabled={isView} error={Boolean(error)} helperText={error} />
+                <Dropdown label={`${party.label} *`} value={proveedor} onChange={(e) => { setProveedor(e.target.value); setError(''); }} options={party.options} placeholder="Seleccionar..." disabled={isView} error={Boolean(error)} helperText={error} />
               </FormRow>
             ),
           },
           {
             type: 'grid',
             title: 'Zonas de entrega/retiro',
-            onAdd: isView ? undefined : () => setModal({ zonaId: '', principal: false, activo: true, categoriaIds: [], error: '' }),
+            onAdd: isView ? undefined : () => setDialog({ zonaId: '', principal: false, activo: true, categoriaIds: [], error: '' }),
             columns: [
               { key: 'zonaId', label: 'Zona de entrega/retiro', render: (row) => <span>{zonaLabel(row.zonaId)}</span> },
               { key: 'principal', label: 'Principal', width: 120, render: (row) => yesNo(row.principal) },
@@ -128,44 +128,43 @@ export default function RetencionIibbFormulario({ maestro = DEFAULTS.maestro, si
             actions: isView
               ? []
               : [
-                  { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal({ ...row, error: '' }) },
+                  { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog({ ...row, error: '' }) },
                   { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => setZonas((prev) => prev.filter((z) => z.id !== row.id)) },
                 ],
           },
         ]}
       />
-      <Modal
-        open={Boolean(modal)}
-        title={modal?.id ? 'Editar zona de entrega/retiro' : 'Agregar zona de entrega/retiro'}
-        onClose={() => setModal(null)}
+      <Dialog
+        open={Boolean(dialog)}
+        title={dialog?.id ? 'Editar zona de entrega/retiro' : 'Agregar zona de entrega/retiro'}
+        onClose={() => setDialog(null)}
         footer={
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: modal?.id ? 'Guardar' : 'Agregar', onClick: saveModal }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModal(null) }]}
-          />
+          <>
+            <Button onClick={saveDialog}>{dialog?.id ? 'Guardar' : 'Agregar'}</Button>
+            <Button variant="secondary" onClick={() => setDialog(null)}>Cancelar</Button>
+          </>
         }
       >
-        {modal && (
-          <div className={styles.modalFields}>
-            <Select
+        {dialog && (
+          <div className={styles.dialogFields}>
+            <Dropdown
               label="Zona de entrega/retiro *"
-              value={modal.zonaId === '' ? '' : String(modal.zonaId)}
-              onChange={(e) => setModal({ ...modal, zonaId: Number(e.target.value), error: '' })}
+              value={dialog.zonaId === '' ? '' : String(dialog.zonaId)}
+              onChange={(e) => setDialog({ ...dialog, zonaId: Number(e.target.value), error: '' })}
               options={zonasCatalogo.map((z) => ({ value: String(z.id), label: `${z.codigo} · ${z.denominacion}` }))}
               placeholder="Seleccionar zona..."
-              error={Boolean(modal.error)}
-              helperText={modal.error}
+              error={Boolean(dialog.error)}
+              helperText={dialog.error}
             />
-            <Checkbox label="Principal" checked={modal.principal} onChange={(e) => setModal({ ...modal, principal: e.target.checked })} />
-            <Checkbox label="Activo" checked={modal.activo} onChange={(e) => setModal({ ...modal, activo: e.target.checked })} />
+            <Checkbox label="Principal" checked={dialog.principal} onChange={(e) => setDialog({ ...dialog, principal: e.target.checked })} />
+            <Checkbox label="Activo" checked={dialog.activo} onChange={(e) => setDialog({ ...dialog, activo: e.target.checked })} />
             <span className={styles.checksTitle}>Categorías</span>
             {categoriasCatalogo.map((c) => (
-              <Checkbox key={c.id} label={c.denominacion} checked={modal.categoriaIds.includes(c.id)} onChange={() => toggleCategoria(c.id)} />
+              <Checkbox key={c.id} label={c.denominacion} checked={dialog.categoriaIds.includes(c.id)} onChange={() => toggleCategoria(c.id)} />
             ))}
           </div>
         )}
-      </Modal>
+      </Dialog>
     </>
   );
 }

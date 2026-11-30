@@ -2,11 +2,11 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { SCALES_SIDEBAR_PROPS } from '../../../config/sidebars/scales.js';
 import { USUARIOS } from '../../../config/purchasesFondosFijos.js';
 import styles from './GrupoBalanzaFormulario.module.css';
@@ -19,7 +19,7 @@ const labelOf = (value) => USUARIOS.find((u) => u.value === value)?.label ?? val
 // Maestro "Grupos de balanzas" (Scales). Template M-04a · cabecera + grilla:
 // una Form Section (código, denominación, tipo de balanza) y UNA colección hija
 // (Usuarios del grupo) como Child Grid Section. Los usuarios se eligen en un
-// Modal. Supuesto: Código y Denominación obligatorios. Pendiente: selector con
+// Dialog. Supuesto: Código y Denominación obligatorios. Pendiente: selector con
 // búsqueda de usuarios.
 export default function GrupoBalanzaFormulario({ truckshiftRows = {}, onSaveTruckshift, onNavigate, onSearch, params = {}, mode = 'create' }) {
   const rows = truckshiftRows[HREF] ?? [];
@@ -32,7 +32,7 @@ export default function GrupoBalanzaFormulario({ truckshiftRows = {}, onSaveTruc
   const [inactivo, setInactivo] = useState(existing?.estado?.label === 'Inactivo');
   const [usuarios, setUsuarios] = useState(existing?.usuarios ?? []);
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null);
+  const [dialog, setDialog] = useState(null);
 
   const common = {
     sidebar: SCALES_SIDEBAR_PROPS,
@@ -78,10 +78,10 @@ export default function GrupoBalanzaFormulario({ truckshiftRows = {}, onSaveTruc
 
   const available = USUARIOS.filter((u) => !usuarios.includes(u.value));
 
-  function saveModal() {
-    if (!modal.valor) return setModal({ ...modal, error: 'Elegí un usuario' });
-    setUsuarios((prev) => [...prev, modal.valor]);
-    setModal(null);
+  function saveDialog() {
+    if (!dialog.valor) return setDialog({ ...dialog, error: 'Elegí un usuario' });
+    setUsuarios((prev) => [...prev, dialog.valor]);
+    setDialog(null);
   }
 
   return (
@@ -103,7 +103,7 @@ export default function GrupoBalanzaFormulario({ truckshiftRows = {}, onSaveTruc
                 <FormRow>
                   <TextField label="Código *" value={values.codigo} onChange={(e) => set('codigo', e.target.value)} disabled={isView} error={Boolean(errors.codigo)} helperText={errors.codigo} />
                   <TextField label="Denominación *" value={values.denominacion} onChange={(e) => set('denominacion', e.target.value)} disabled={isView} error={Boolean(errors.denominacion)} helperText={errors.denominacion} />
-                  <Select label="Tipo de balanza" value={values.tipoBalanza} onChange={(e) => set('tipoBalanza', e.target.value)} options={TIPOS_BALANZA} placeholder="Seleccionar..." disabled={isView} />
+                  <Dropdown label="Tipo de balanza" value={values.tipoBalanza} onChange={(e) => set('tipoBalanza', e.target.value)} options={TIPOS_BALANZA} placeholder="Seleccionar..." disabled={isView} />
                 </FormRow>
                 <Checkbox label="Inactivo" checked={inactivo} onChange={(e) => setInactivo(e.target.checked)} disabled={isView} />
               </>
@@ -112,7 +112,7 @@ export default function GrupoBalanzaFormulario({ truckshiftRows = {}, onSaveTruc
           {
             type: 'grid',
             title: 'Usuarios',
-            onAdd: isView ? undefined : () => setModal({ valor: '', error: '' }),
+            onAdd: isView ? undefined : () => setDialog({ valor: '', error: '' }),
             columns: [{ key: 'usuario', label: 'Usuario', render: (row) => <span>{labelOf(row.usuario)}</span> }],
             rows: usuarios.map((u) => ({ id: u, usuario: u })),
             emptyMessage: 'Sin datos para mostrar.',
@@ -120,32 +120,31 @@ export default function GrupoBalanzaFormulario({ truckshiftRows = {}, onSaveTruc
           },
         ]}
       />
-      <Modal
-        open={Boolean(modal)}
+      <Dialog
+        open={Boolean(dialog)}
         title="Agregar usuario"
-        onClose={() => setModal(null)}
+        onClose={() => setDialog(null)}
         footer={
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: 'Agregar', onClick: saveModal, disabled: available.length === 0 }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModal(null) }]}
-          />
+          <>
+            <Button onClick={saveDialog} disabled={available.length === 0}>Agregar</Button>
+            <Button variant="secondary" onClick={() => setDialog(null)}>Cancelar</Button>
+          </>
         }
       >
-        {modal && (
-          <div className={styles.modalFields}>
-            <Select
+        {dialog && (
+          <div className={styles.dialogFields}>
+            <Dropdown
               label="Usuario *"
-              value={modal.valor}
-              onChange={(e) => setModal({ ...modal, valor: e.target.value, error: '' })}
+              value={dialog.valor}
+              onChange={(e) => setDialog({ ...dialog, valor: e.target.value, error: '' })}
               options={available}
               placeholder={available.length ? 'Seleccionar usuario...' : 'No hay más usuarios'}
-              error={Boolean(modal.error)}
-              helperText={modal.error}
+              error={Boolean(dialog.error)}
+              helperText={dialog.error}
             />
           </div>
         )}
-      </Modal>
+      </Dialog>
     </>
   );
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
-import FormContainer from '../../../components/FormContainer/FormContainer.jsx';
+import Form from '../../../components/Form/Form.jsx';
 import Accordion from '../../../components/Accordion/Accordion.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import Tabs from '../../../components/Tabs/Tabs.jsx';
 import { GRAINS_SIDEBAR_PROPS } from '../../../config/sidebars/grains.js';
@@ -240,7 +240,7 @@ export default function ContratoFormulario({ onNavigate, onSearch, contratos = [
       cancelLabel={isView ? 'Volver' : 'Cancelar'}
       fullWidth
     >
-      <FormContainer title="Datos del contrato">
+      <Form title="Datos del contrato">
         <div className={styles.fieldsRow}>
           <div className={styles.field}>
             <TextField
@@ -270,7 +270,7 @@ export default function ContratoFormulario({ onNavigate, onSearch, contratos = [
             <TextField label="Tipo de mercado" value={tipoMercado} onChange={(e) => setTipoMercado(e.target.value)} disabled={isView} />
           </div>
         </div>
-      </FormContainer>
+      </Form>
 
       <Tabs items={TABS} value={activeTab} onChange={setActiveTab} />
 
@@ -282,7 +282,7 @@ export default function ContratoFormulario({ onNavigate, onSearch, contratos = [
                 <TextField label="Vendedor" value={vendedor} onChange={(e) => setVendedor(e.target.value)} disabled={isView} />
               </div>
               <div className={styles.field}>
-                <Select
+                <Dropdown
                   label="Actividad SISA"
                   value={actividadSisa}
                   onChange={(e) => setActividadSisa(e.target.value)}
@@ -323,7 +323,7 @@ export default function ContratoFormulario({ onNavigate, onSearch, contratos = [
                 <TextField label="Comprador" value={comprador} onChange={(e) => setComprador(e.target.value)} disabled={isView} />
               </div>
               <div className={styles.field}>
-                <Select
+                <Dropdown
                   label="Actividad SISA"
                   value={actividadSisaComprador}
                   onChange={(e) => setActividadSisaComprador(e.target.value)}

@@ -1,5 +1,5 @@
 import LayoutBase from '../LayoutBase/LayoutBase.jsx';
-import FormContainer from '../../components/FormContainer/FormContainer.jsx';
+import Form from '../../components/Form/Form.jsx';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
 import styles from './LayoutMaestroBasico.module.css';
 
@@ -8,12 +8,12 @@ function cx(...classes) {
 }
 
 // Dos modos, según si se pasa `formTitle`: con `formTitle` (caso original,
-// ej. BuqueFormulario), `children` es el Content de un único FormContainer
+// ej. BuqueFormulario), `children` es el Content de un único Form
 // armado acá mismo. Sin `formTitle` (ej. UsuarioFormulario, con más de una
-// sección), el template no impone ningún FormContainer — `children` se
+// sección), el template no impone ningún Form — `children` se
 // renderiza tal cual, apilado con el mismo gap que ya usa `.root` entre
 // header y contenido, y la pantalla arma sus propias secciones
-// (FormContainer/Accordion/etc.) como bloques independientes. No rompe el
+// (Form/Accordion/etc.) como bloques independientes. No rompe el
 // caso original: cualquier pantalla que ya pasaba formTitle sigue
 // exactamente igual.
 export default function LayoutMaestroBasico({
@@ -50,9 +50,9 @@ export default function LayoutMaestroBasico({
         />
 
         {formTitle ? (
-          <FormContainer title={formTitle}>
+          <Form title={formTitle}>
             {children}
-          </FormContainer>
+          </Form>
         ) : (
           <div className={styles.sections}>{children}</div>
         )}

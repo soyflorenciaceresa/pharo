@@ -2,7 +2,7 @@ import LayoutBase from '../LayoutBase/LayoutBase.jsx';
 import CardMetric from '../../components/CardMetric/CardMetric.jsx';
 import CardQuickAccess from '../../components/CardQuickAccess/CardQuickAccess.jsx';
 import ActivityList from '../../components/ActivityList/ActivityList.jsx';
-import Message from '../../components/Message/Message.jsx';
+import Alert from '../../components/Alert/Alert.jsx';
 import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import { QUICK_ACCESS_INITIAL_MESSAGE } from '../../config/companyAccess.js';
 import PageHeader from '../../components/PageHeader/PageHeader.jsx';
@@ -25,7 +25,7 @@ export default function LayoutHomeModule({
   activitySubtitle,
   activity = [],
   // Estado inicial de la empresa (nada configurado todavía): el Acceso rápido muestra
-  // un `Message` y la Actividad reciente un `EmptyState`, igual que Main/Home.
+  // un `Alert` informativo y la Actividad reciente un `EmptyState`, igual que Main/Home.
   initialState = false,
   activeCompanyId,
 }) {
@@ -46,7 +46,7 @@ export default function LayoutHomeModule({
           <section className={styles.quickAccessCol}>
             <PageHeader type="home" title={quickAccessTitle} subtitle={quickAccessSubtitle} />
             {initialState ? (
-              <Message {...QUICK_ACCESS_INITIAL_MESSAGE} />
+              <Alert type="info" placement="section" closable={false} title={QUICK_ACCESS_INITIAL_MESSAGE.title}>{QUICK_ACCESS_INITIAL_MESSAGE.message}</Alert>
             ) : quickAccess.length > 0 ? (
               <div className={styles.quickAccessGrid}>
                 {/* En las Home de módulo la card lleva solo el título (sin segunda línea con el grupo/módulo). */}

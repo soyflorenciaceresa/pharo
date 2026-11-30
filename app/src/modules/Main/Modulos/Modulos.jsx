@@ -1,6 +1,6 @@
+import CardModule from '../../../components/CardModule/CardModule.jsx';
 import { useEffect, useState } from 'react';
 import LayoutBase from '../../../templates/LayoutBase/LayoutBase.jsx';
-import ModuleAccessCard from '../../../components/ModuleAccessCard/ModuleAccessCard.jsx';
 import Button from '../../../components/Button/Button.jsx';
 import { Icon } from '../../../icons/icons.jsx';
 import { MAIN_SIDEBAR_PROPS } from '../../../config/sidebars/main.js';
@@ -71,12 +71,13 @@ export default function Modulos({
             </div>
             <h1 className={styles.title}>Módulos</h1>
           </div>
-          <Button variant="solid" onClick={handleSave}>Guardar</Button>
+          <Button variant="primary" onClick={handleSave}>Guardar</Button>
         </div>
 
         <div className={styles.grid}>
           {ALL_MODULES.map((m) => (
-            <ModuleAccessCard
+            <CardModule
+              selectable
               key={m.id}
               icon={m.icon}
               accent={m.accent}

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
-import FormContainer from '../../../components/FormContainer/FormContainer.jsx';
+import Form from '../../../components/Form/Form.jsx';
 import Accordion from '../../../components/Accordion/Accordion.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import FileUpload from '../../../components/FileUpload/FileUpload.jsx';
 import { MAIN_SIDEBAR_PROPS } from '../../../config/sidebars/main.js';
@@ -88,9 +88,9 @@ export default function EmpresaFormulario({ onNavigate, onSearch, empresas = [],
         onCancel={handleCancel}
         cancelLabel="Volver"
       >
-        <FormContainer title="Datos de la empresa">
+        <Form title="Datos de la empresa">
           <p className={styles.notFound}>No se encontró la empresa solicitada.</p>
-        </FormContainer>
+        </Form>
       </LayoutMaestroBasico>
     );
   }
@@ -151,7 +151,7 @@ export default function EmpresaFormulario({ onNavigate, onSearch, empresas = [],
       onCancel={handleCancel}
       cancelLabel={isView ? 'Volver' : 'Cancelar'}
     >
-      <FormContainer title="Datos de la empresa">
+      <Form title="Datos de la empresa">
         <div className={styles.fieldsRow}>
           <div className={styles.field}>
             <TextField
@@ -178,9 +178,9 @@ export default function EmpresaFormulario({ onNavigate, onSearch, empresas = [],
           </div>
         </div>
         <Checkbox label="Inactivo" checked={inactivo} onChange={(e) => setInactivo(e.target.checked)} disabled={isView} />
-      </FormContainer>
+      </Form>
 
-      <FormContainer title="Datos fiscales">
+      <Form title="Datos fiscales">
         <div className={styles.fieldsRow}>
           <div className={styles.field}>
             <TextField
@@ -205,12 +205,12 @@ export default function EmpresaFormulario({ onNavigate, onSearch, empresas = [],
             />
           </div>
         </div>
-      </FormContainer>
+      </Form>
 
-      <FormContainer title="Domicilio y contacto">
+      <Form title="Domicilio y contacto">
         <div className={styles.fieldsRow}>
           <div className={styles.field}>
-            <Select label="País" value={pais} onChange={(e) => setPais(e.target.value)} options={PAISES} disabled={isView} />
+            <Dropdown label="País" value={pais} onChange={(e) => setPais(e.target.value)} options={PAISES} disabled={isView} />
           </div>
           <div className={styles.field}>
             <TextField label="CP" value={cp} onChange={(e) => setCp(e.target.value)} disabled={isView} />
@@ -222,7 +222,7 @@ export default function EmpresaFormulario({ onNavigate, onSearch, empresas = [],
         <TextField label="Domicilio" value={domicilio} onChange={(e) => setDomicilio(e.target.value)} disabled={isView} />
         <div className={styles.fieldsRow}>
           <div className={styles.field}>
-            <Select label="Zona horaria" value={zonaHoraria} onChange={(e) => setZonaHoraria(e.target.value)} options={ZONAS_HORARIAS} disabled={isView} />
+            <Dropdown label="Zona horaria" value={zonaHoraria} onChange={(e) => setZonaHoraria(e.target.value)} options={ZONAS_HORARIAS} disabled={isView} />
           </div>
           <div className={styles.field}>
             <TextField label="Teléfono" value={telefono} onChange={(e) => setTelefono(e.target.value)} disabled={isView} />
@@ -231,7 +231,7 @@ export default function EmpresaFormulario({ onNavigate, onSearch, empresas = [],
             <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={isView} />
           </div>
         </div>
-      </FormContainer>
+      </Form>
 
       <Accordion title="Certificados y documentos" defaultExpanded={false}>
         <div className={styles.fieldsRow}>
@@ -240,6 +240,7 @@ export default function EmpresaFormulario({ onNavigate, onSearch, empresas = [],
               label="Logo"
               value={logoFileName}
               onChange={(e) => setLogoFileName(e.target.files[0]?.name ?? '')}
+              onRemove={() => setLogoFileName('')}
               accept="image/*"
               disabled={isView}
             />
@@ -249,6 +250,7 @@ export default function EmpresaFormulario({ onNavigate, onSearch, empresas = [],
               label="Certificado AFIP"
               value={certificadoAfipFileName}
               onChange={(e) => setCertificadoAfipFileName(e.target.files[0]?.name ?? '')}
+              onRemove={() => setCertificadoAfipFileName('')}
               disabled={isView}
             />
           </div>

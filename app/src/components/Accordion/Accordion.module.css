@@ -3,7 +3,7 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface-card);
+  background: var(--surface-card);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-card);
   box-shadow: 0px 1px 1.5px rgba(15, 30, 52, 0.06);
@@ -29,7 +29,7 @@
   flex: 1;
   min-width: 0;
   text-align: left;
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 16px;
   font-weight: 600;
   line-height: 1.2;
@@ -57,13 +57,17 @@
 .body {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s ease;
+  /* Cerrado: el contenido sale del orden de tabulación y del lector de pantalla (al terminar la animación). */
+  visibility: hidden;
+  transition: grid-template-rows 0.25s ease, visibility 0s linear 0.25s;
 }
 .body.open {
   grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 0.25s ease, visibility 0s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .body { transition: none; }
+  .body, .body.open { transition: none; }
 }
 
 .bodyInner {

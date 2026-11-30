@@ -3,7 +3,7 @@
 //  REGLA: los íconos son SIEMPRE SIN RELLENO (outline) — nunca variantes `-fill`.
 //  Un estado (fijado, activo) se comunica con color u otro ícono outline, no
 //  rellenando el glifo. ÚNICA EXCEPCIÓN: `bi-star-fill`, la estrella del favorito
-//  marcado (ToggleIcon), que por diseño va rellena.
+//  marcado (ToggleButton), que por diseño va rellena.
 //
 //  1. `bi-*` — Bootstrap Icons OFICIALES, tomados del paquete npm
 //     `bootstrap-icons` (MIT). No se dibujan ni se copian a mano: el nombre
@@ -16,11 +16,11 @@
 // Los SVG de Bootstrap vienen en viewBox 16 con `fill="currentColor"`, así que
 // heredan el color del texto como el resto.
 const BOOTSTRAP_GLOB = import.meta.glob(
-  '/node_modules/bootstrap-icons/icons/{archive,bar-chart,box-arrow-right,box-arrow-up-right,box-seam,building,cart,chat,chevron-down,chevron-left,chevron-right,download,eye,file-earmark-text,grid-1x2,house-door,inbox,lock,mic,paperclip,person-badge,pin,pin-angle,receipt,search,send,share,star,star-fill,trash,upload}.svg',
+  '/node_modules/bootstrap-icons/icons/{archive,arrow-down,arrow-down-up,arrow-up,bar-chart,globe,calendar3,box-arrow-right,box-arrow-up-right,box-seam,building,cart,chat,chevron-down,chevron-left,chevron-right,download,eye,file-earmark-text,grid-1x2,house-door,inbox,lock,mic,paperclip,person-badge,pin,pin-angle,receipt,search,send,share,star,star-fill,trash,upload}.svg',
   { query: '?raw', import: 'default', eager: true },
 );
 
-// Única excepción a la regla "sin relleno": la estrella del favorito marcado (ToggleIcon).
+// Única excepción a la regla "sin relleno": la estrella del favorito marcado (ToggleButton).
 const FILL_EXCEPTIONS = ['bi-star-fill'];
 
 // 'bi-eye' -> markup interior del SVG oficial, envuelto para heredar currentColor.
@@ -31,6 +31,9 @@ const BOOTSTRAP_ICONS = Object.fromEntries(
     return [`bi-${name}`, `<g fill="currentColor">${inner}</g>`];
   }),
 );
+
+// Nombres de los Bootstrap Icons incluidos en el bundle (con prefijo `bi-`); lo usa la documentación web.
+export const BOOTSTRAP_ICON_NAMES = Object.keys(BOOTSTRAP_ICONS);
 
 export const ICONS = {
   // Not a Bootstrap icon — custom glyph from Figma ("App"), used as the
@@ -101,13 +104,18 @@ export const ICONS = {
   // que el resto de bi-*.
   // a mano, mismo trazo que bi-download pero con la flecha invertida (sube
   // en vez de bajar). Usado en FileUpload.
-  // Favoritos, ver `ToggleIcon` (Figma: `Toggle Icon`, 657:39 — ahí la
+  // Favoritos, ver `ToggleButton` (Figma: `Toggle Icon`, 657:39 — ahí la
   // estrella es un vector propio, no una instancia del set de íconos; no hay
   // estrellas en la página Icon todavía). Trazo estándar de Bootstrap Icons
   // (bi-star/bi-star-fill), mismo criterio que el resto de bi-* del kit.
   // Historial (reloj con flecha antihoraria), ver `EmptyState` (Figma: `Icon/History`,
   // 788:6 — dibujado en la página Empty State, no existe en la página Icon).
   // Trazo estilo Lucide `history`, 24px de origen reescalado al viewBox de 16.
+  // Alert (Figma 782:1946, ícono 20×20 de cada Type): forma de acento (currentColor) + glifo blanco. Reescalado al viewBox de 16.
+  'icon-alert-info': '<g transform="scale(0.8)"><rect x="10" y="0.10051" width="14" height="14" rx="3" transform="rotate(45 10 0.10051)" fill="currentColor"/><path d="M10 9.20001V13.6" style="stroke:var(--color-white)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="6.9" r="0.9" style="fill:var(--color-white)"/></g>',
+  'icon-alert-success': '<g transform="scale(0.8)"><path d="M10 0L13.138 2.42419L17.0711 2.92893L17.5758 6.862L20 10L17.5758 13.138L17.0711 17.0711L13.138 17.5758L10 20L6.862 17.5758L2.92893 17.0711L2.42419 13.138L0 10L2.42419 6.862L2.92893 2.92893L6.862 2.42419L10 0Z" fill="currentColor"/><path d="M6.60001 10.4L9.00001 12.8L13.4 7.39999" style="stroke:var(--color-white)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>',
+  'icon-alert-error': '<g transform="scale(0.8)"><path d="M9 0.57735C9.6188 0.220085 10.3812 0.220085 11 0.57735L17.6603 4.42265C18.2791 4.77992 18.6603 5.44017 18.6603 6.1547V13.8453C18.6603 14.5598 18.2791 15.2201 17.6603 15.5774L11 19.4226C10.3812 19.7799 9.6188 19.7799 9 19.4226L2.33975 15.5774C1.72094 15.2201 1.33975 14.5598 1.33975 13.8453V6.1547C1.33975 5.44017 1.72094 4.77992 2.33975 4.42265L9 0.57735Z" fill="currentColor"/><path d="M7.39999 7.39999L12.6 12.6M12.6 7.39999L7.39999 12.6" style="stroke:var(--color-white)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>',
+  'icon-alert-warning': '<g transform="scale(0.8)"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M10 9.20001V13.8" style="stroke:var(--color-white)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="6.69999" r="0.9" style="fill:var(--color-white)"/></g>',
   'icon-history': '<g transform="scale(0.6667)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></g>',
 };
 

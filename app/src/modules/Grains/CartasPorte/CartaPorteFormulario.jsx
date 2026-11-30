@@ -2,10 +2,10 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Badge from '../../../components/Badge/Badge.jsx';
-import ChildItemModal from '../../HumanResources/Maestros/ChildItemModal.jsx';
+import ChildItemDialog from '../../HumanResources/Maestros/ChildItemDialog.jsx';
 import { GRAINS_SIDEBAR_PROPS } from '../../../config/sidebars/grains.js';
 import styles from './CartaPorteFormulario.module.css';
 
@@ -83,7 +83,7 @@ export default function CartaPorteFormulario({ truckshiftRows = {}, onSaveTrucks
   const [values, setValues] = useState({ ...EMPTY, ...(existing?.values ?? {}), ...(existing && !existing.values ? { ctg: existing.codigo } : {}) });
   const [items, setItems] = useState(existing?.items ?? { comunes: [], servicios: [], calidad: [], aplicaciones: [] });
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null);
+  const [dialog, setDialog] = useState(null);
 
   const common = {
     sidebar: GRAINS_SIDEBAR_PROPS, activeHref: HREF, onNavigate: navigate, onSearch,
@@ -104,7 +104,7 @@ export default function CartaPorteFormulario({ truckshiftRows = {}, onSaveTrucks
     if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
   }
   const text = (key, label, extra = {}) => <TextField label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} {...extra} />;
-  const select = (key, label, options) => <Select label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={options} placeholder="Seleccionar..." disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} />;
+  const select = (key, label, options) => <Dropdown label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={options} placeholder="Seleccionar..." disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} />;
 
   const mermasKg = ['comunes', 'servicios', 'calidad'].reduce((sum, k) => sum + items[k].reduce((s, r) => s + num(r.kg), 0), 0);
   const kgNetos = num(values.kgDescargados) - mermasKg - num(values.kgTara);
@@ -127,19 +127,19 @@ export default function CartaPorteFormulario({ truckshiftRows = {}, onSaveTrucks
   }
 
   function submit(v) {
-    const def = COLLECTIONS[modal.kind];
-    const item = { ...v, id: modal.id ?? Date.now() };
-    setItems((prev) => ({ ...prev, [modal.kind]: modal.id ? prev[modal.kind].map((r) => (r.id === modal.id ? item : r)) : [...prev[modal.kind], item] }));
-    setModal(null);
+    const def = COLLECTIONS[dialog.kind];
+    const item = { ...v, id: dialog.id ?? Date.now() };
+    setItems((prev) => ({ ...prev, [dialog.kind]: dialog.id ? prev[dialog.kind].map((r) => (r.id === dialog.id ? item : r)) : [...prev[dialog.kind], item] }));
+    setDialog(null);
     return null;
   }
 
   const yesNo = (v) => <Badge type={v ? 'success' : 'neutral'} showDot={false}>{v ? 'Sí' : 'No'}</Badge>;
   const gridBlock = (kind, title, columns) => ({
-    type: 'grid', title, onAdd: isView ? undefined : () => setModal({ kind }),
+    type: 'grid', title, onAdd: isView ? undefined : () => setDialog({ kind }),
     columns, rows: items[kind], emptyMessage: 'Sin datos para mostrar.',
     actions: isView ? [] : [
-      { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal({ kind, ...row }) },
+      { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog({ kind, ...row }) },
       { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => setItems((prev) => ({ ...prev, [kind]: prev[kind].filter((r) => r.id !== row.id) })) },
     ],
   });
@@ -235,7 +235,7 @@ export default function CartaPorteFormulario({ truckshiftRows = {}, onSaveTrucks
           },
         ]}
       />
-      {modal && <ChildItemModal key={`${modal.kind}-${modal.id ?? 'new'}`} title={COLLECTIONS[modal.kind].title} fields={COLLECTIONS[modal.kind].fields} initial={modal.id ? modal : undefined} onClose={() => setModal(null)} onSubmit={submit} />}
+      {dialog && <ChildItemDialog key={`${dialog.kind}-${dialog.id ?? 'new'}`} title={COLLECTIONS[dialog.kind].title} fields={COLLECTIONS[dialog.kind].fields} initial={dialog.id ? dialog : undefined} onClose={() => setDialog(null)} onSubmit={submit} />}
     </>
   );
 }

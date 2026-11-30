@@ -2,10 +2,10 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
-import ChildItemModal from '../../HumanResources/Maestros/ChildItemModal.jsx';
+import ChildItemDialog from '../../HumanResources/Maestros/ChildItemDialog.jsx';
 import { BILLING_SIDEBAR_PROPS } from '../../../config/sidebars/billing.js';
 import styles from './CondicionVentaFormulario.module.css';
 
@@ -20,7 +20,7 @@ const CUOTA_FIELDS = [
 
 // Maestro "Condiciones de venta" (Billing). Template M-04a · cabecera + grilla:
 // una Form Section (código, denominación, tipo, inactivo) y UNA colección hija
-// (Cuotas: cuotas, días y porcentaje) como Child Grid Section, en Modal.
+// (Cuotas: cuotas, días y porcentaje) como Child Grid Section, en Dialog.
 // Validaciones: código único y que el porcentaje de cada cuota esté entre 0 y 100.
 // Supuesto: Código y Denominación obligatorios.
 export default function CondicionVentaFormulario({ truckshiftRows = {}, onSaveTruckshift, onNavigate, onSearch, params = {}, mode = 'create' }) {
@@ -34,7 +34,7 @@ export default function CondicionVentaFormulario({ truckshiftRows = {}, onSaveTr
   const [inactivo, setInactivo] = useState(existing?.estado?.label === 'Inactivo');
   const [cuotas, setCuotas] = useState(existing?.cuotas ?? []);
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null);
+  const [dialog, setDialog] = useState(null);
 
   const common = {
     sidebar: BILLING_SIDEBAR_PROPS, activeHref: HREF, onNavigate: navigate, onSearch,
@@ -72,9 +72,9 @@ export default function CondicionVentaFormulario({ truckshiftRows = {}, onSaveTr
 
   function submit(v) {
     if (Number(v.porcentaje) > 100) return 'El porcentaje no puede superar 100';
-    const item = { ...v, id: modal.id ?? Date.now() };
-    setCuotas((prev) => (modal.id ? prev.map((c) => (c.id === modal.id ? item : c)) : [...prev, item]));
-    setModal(null);
+    const item = { ...v, id: dialog.id ?? Date.now() };
+    setCuotas((prev) => (dialog.id ? prev.map((c) => (c.id === dialog.id ? item : c)) : [...prev, item]));
+    setDialog(null);
     return null;
   }
 
@@ -92,7 +92,7 @@ export default function CondicionVentaFormulario({ truckshiftRows = {}, onSaveTr
                 <FormRow>
                   <TextField label="Código *" value={values.codigo} onChange={(e) => set('codigo', e.target.value)} disabled={isView} error={Boolean(errors.codigo)} helperText={errors.codigo} />
                   <TextField label="Denominación *" value={values.denominacion} onChange={(e) => set('denominacion', e.target.value)} disabled={isView} error={Boolean(errors.denominacion)} helperText={errors.denominacion} />
-                  <Select label="Tipo" value={values.tipo} onChange={(e) => set('tipo', e.target.value)} options={TIPOS} placeholder="Seleccionar..." disabled={isView} />
+                  <Dropdown label="Tipo" value={values.tipo} onChange={(e) => set('tipo', e.target.value)} options={TIPOS} placeholder="Seleccionar..." disabled={isView} />
                 </FormRow>
                 <Checkbox label="Inactivo" checked={inactivo} onChange={(e) => setInactivo(e.target.checked)} disabled={isView} />
               </>
@@ -100,17 +100,17 @@ export default function CondicionVentaFormulario({ truckshiftRows = {}, onSaveTr
           },
           {
             type: 'grid', title: 'Cuotas',
-            onAdd: isView ? undefined : () => setModal({}),
+            onAdd: isView ? undefined : () => setDialog({}),
             columns: [{ key: 'cuotas', label: 'Cuotas' }, { key: 'dias', label: 'Días' }, { key: 'porcentaje', label: 'Porcentaje (%)' }],
             rows: cuotas, emptyMessage: 'Sin datos para mostrar.',
             actions: isView ? [] : [
-              { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal(row) },
+              { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog(row) },
               { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => setCuotas((prev) => prev.filter((c) => c.id !== row.id)) },
             ],
           },
         ]}
       />
-      {modal && <ChildItemModal key={modal.id ?? 'new'} title="cuota" fields={CUOTA_FIELDS} initial={modal.id ? modal : undefined} onClose={() => setModal(null)} onSubmit={submit} />}
+      {dialog && <ChildItemDialog key={dialog.id ?? 'new'} title="cuota" fields={CUOTA_FIELDS} initial={dialog.id ? dialog : undefined} onClose={() => setDialog(null)} onSubmit={submit} />}
     </>
   );
 }

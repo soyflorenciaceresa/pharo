@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
-import Message from '../../../components/Message/Message.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
+import Alert from '../../../components/Alert/Alert.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { OPERACIONES_SIDEBAR_PROPS } from '../../../config/sidebars/operaciones.js';
 import styles from './NuevaOperacion.module.css';
 
@@ -42,9 +42,9 @@ export default function NuevaOperacion({ onNavigate, onSearch }) {
   const [clientes, setClientes] = useState([]);
   const [notas, setNotas] = useState('');
   const [errors, setErrors] = useState({});
-  const [modalOpen, setModalOpen] = useState(false);
-  const [modalCliente, setModalCliente] = useState('');
-  const [modalCantidad, setModalCantidad] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogCliente, setDialogCliente] = useState('');
+  const [dialogCantidad, setDialogCantidad] = useState('');
 
   const contextComplete = Boolean(movimiento && tipoCarga && modo);
   const isRecepcionGranelesCamion = movimiento === 'recepcion' && tipoCarga === 'graneles' && modo === 'camion';
@@ -65,9 +65,9 @@ export default function NuevaOperacion({ onNavigate, onSearch }) {
 
   const contextSelects = (disabled) => (
     <FormRow>
-      <Select label="Movimiento" value={movimiento} onChange={(e) => setMovimiento(e.target.value)} options={MOVIMIENTOS} placeholder="Seleccionar movimiento..." disabled={disabled} />
-      <Select label="Tipo de carga" value={tipoCarga} onChange={(e) => setTipoCarga(e.target.value)} options={TIPOS_CARGA} placeholder="Seleccionar tipo de carga..." disabled={disabled} />
-      <Select label="Modo" value={modo} onChange={(e) => setModo(e.target.value)} options={MODOS} placeholder="Seleccionar modo..." disabled={disabled} />
+      <Dropdown label="Movimiento" value={movimiento} onChange={(e) => setMovimiento(e.target.value)} options={MOVIMIENTOS} placeholder="Seleccionar movimiento..." disabled={disabled} />
+      <Dropdown label="Tipo de carga" value={tipoCarga} onChange={(e) => setTipoCarga(e.target.value)} options={TIPOS_CARGA} placeholder="Seleccionar tipo de carga..." disabled={disabled} />
+      <Dropdown label="Modo" value={modo} onChange={(e) => setModo(e.target.value)} options={MODOS} placeholder="Seleccionar modo..." disabled={disabled} />
     </FormRow>
   );
 
@@ -89,7 +89,7 @@ export default function NuevaOperacion({ onNavigate, onSearch }) {
             children: (
               <>
                 {contextSelects(false)}
-                {unsupported && <Message icon="bi-star" title="Esta combinación todavía no está disponible" message="Por ahora solo está diseñada la planificación de Recepción · Graneles · Camión." />}
+                {unsupported && <Alert type="warning" placement="section" closable={false} title="Esta combinación todavía no está disponible">Por ahora solo está diseñada la planificación de Recepción · Graneles · Camión.</Alert>}
               </>
             ),
           },
@@ -111,10 +111,10 @@ export default function NuevaOperacion({ onNavigate, onSearch }) {
   }
 
   function handleAddCliente() {
-    if (!modalCliente || !Number(modalCantidad)) return;
-    setClientes((prev) => [...prev, { id: modalCliente, cliente: CLIENTES.find((c) => c.id === modalCliente)?.label ?? modalCliente, cantidad: modalCantidad }]);
+    if (!dialogCliente || !Number(dialogCantidad)) return;
+    setClientes((prev) => [...prev, { id: dialogCliente, cliente: CLIENTES.find((c) => c.id === dialogCliente)?.label ?? dialogCliente, cantidad: dialogCantidad }]);
     setErrors((prev) => ({ ...prev, clientes: undefined }));
-    setModalOpen(false);
+    setDialogOpen(false);
   }
 
   const clienteOptions = CLIENTES.filter((c) => !clientes.some((r) => r.id === c.id)).map((c) => ({ value: c.id, label: c.label }));
@@ -127,11 +127,13 @@ export default function NuevaOperacion({ onNavigate, onSearch }) {
         breadcrumb={[{ label: 'Procesos' }, { label: 'Nueva Operación' }]}
         title="Planificar nueva operación"
         belowHeader={
-          <Message
-            icon="bi-star"
-            title="Tipo de operación"
-            message={`Movimiento: ${labelOf(MOVIMIENTOS, movimiento)}\nTipo de carga: ${labelOf(TIPOS_CARGA, tipoCarga)}\nModo: ${labelOf(MODOS, modo)}`}
-          />
+          <Alert type="info" placement="section" closable={false} title="Tipo de operación">
+            Movimiento: {labelOf(MOVIMIENTOS, movimiento)}
+            <br />
+            Tipo de carga: {labelOf(TIPOS_CARGA, tipoCarga)}
+            <br />
+            Modo: {labelOf(MODOS, modo)}
+          </Alert>
         }
         onSave={handleConfirm}
         saveLabel="Confirmar"
@@ -144,9 +146,9 @@ export default function NuevaOperacion({ onNavigate, onSearch }) {
               <>
                 <FormRow columns={4}>
                 <TextField label="Operación" value="1" disabled readOnly />
-                <Select label="Producto" value={producto} onChange={(e) => { setProducto(e.target.value); clearError('producto'); }} options={PRODUCTOS} placeholder="Seleccionar producto..." error={Boolean(errors.producto)} helperText={errors.producto} />
-                <Select label="Envase" value={envase} onChange={(e) => { setEnvase(e.target.value); clearError('envase'); }} options={ENVASES} placeholder="Seleccionar envase..." error={Boolean(errors.envase)} helperText={errors.envase} />
-                <Select label="Tipo de turno" value={tipoTurno} onChange={(e) => { setTipoTurno(e.target.value); clearError('tipoTurno'); }} options={TIPOS_TURNO} placeholder="Seleccionar tipo de turno..." error={Boolean(errors.tipoTurno)} helperText={errors.tipoTurno} />
+                <Dropdown label="Producto" value={producto} onChange={(e) => { setProducto(e.target.value); clearError('producto'); }} options={PRODUCTOS} placeholder="Seleccionar producto..." error={Boolean(errors.producto)} helperText={errors.producto} />
+                <Dropdown label="Envase" value={envase} onChange={(e) => { setEnvase(e.target.value); clearError('envase'); }} options={ENVASES} placeholder="Seleccionar envase..." error={Boolean(errors.envase)} helperText={errors.envase} />
+                <Dropdown label="Tipo de turno" value={tipoTurno} onChange={(e) => { setTipoTurno(e.target.value); clearError('tipoTurno'); }} options={TIPOS_TURNO} placeholder="Seleccionar tipo de turno..." error={Boolean(errors.tipoTurno)} helperText={errors.tipoTurno} />
                 </FormRow>
               </>
             ),
@@ -154,7 +156,7 @@ export default function NuevaOperacion({ onNavigate, onSearch }) {
           {
             type: 'grid',
             title: 'Clientes',
-            onAdd: () => { setModalCliente(''); setModalCantidad(''); setModalOpen(true); },
+            onAdd: () => { setDialogCliente(''); setDialogCantidad(''); setDialogOpen(true); },
             columns: [
               { key: 'cliente', label: 'Cliente' },
               { key: 'cantidad', label: 'Cantidad (tn)', width: 160 },
@@ -170,23 +172,22 @@ export default function NuevaOperacion({ onNavigate, onSearch }) {
           },
         ]}
       />
-      <Modal
-        open={modalOpen}
+      <Dialog
+        open={dialogOpen}
         title="Agregar cliente"
-        onClose={() => setModalOpen(false)}
+        onClose={() => setDialogOpen(false)}
         footer={
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: 'Agregar', onClick: handleAddCliente, disabled: !modalCliente || !Number(modalCantidad) }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModalOpen(false) }]}
-          />
+          <>
+            <Button onClick={handleAddCliente} disabled={!dialogCliente || !Number(dialogCantidad)}>Agregar</Button>
+            <Button variant="secondary" onClick={() => setDialogOpen(false)}>Cancelar</Button>
+          </>
         }
       >
-        <div className={styles.modalFields}>
-          <Select label="Cliente" value={modalCliente} onChange={(e) => setModalCliente(e.target.value)} options={clienteOptions} placeholder="Seleccionar cliente..." />
-          <TextField label="Cantidad (tn)" value={modalCantidad} onChange={(e) => setModalCantidad(e.target.value)} inputMode="decimal" />
+        <div className={styles.dialogFields}>
+          <Dropdown label="Cliente" value={dialogCliente} onChange={(e) => setDialogCliente(e.target.value)} options={clienteOptions} placeholder="Seleccionar cliente..." />
+          <TextField label="Cantidad (tn)" value={dialogCantidad} onChange={(e) => setDialogCantidad(e.target.value)} inputMode="decimal" />
         </div>
-      </Modal>
+      </Dialog>
     </>
   );
 }

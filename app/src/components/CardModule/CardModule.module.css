@@ -8,7 +8,7 @@
   width: 100%;
   min-width: 174px;
   padding: var(--spacing-md);
-  background: var(--color-surface-card);
+  background: var(--surface-card);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-card);
   cursor: pointer;
@@ -24,38 +24,13 @@
 }
 
 .card:focus-visible {
-  outline: 2px solid var(--sidebar-accent);
+  outline: 2px solid var(--color-accent-sidebar);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
 }
-
-.iconBadge {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  width: fit-content;
-  border-radius: var(--radius-md);
-}
-
-/* Paleta de acento por módulo (Card-Module — Color accents, 446:14) — mismos
-   8 nombres/tokens que [data-accent] en Sidebar.module.css. "neutral" no es
-   uno de los 8 (no existe en Figma como accent-color con nombre propio) —
-   es el fondo/texto gris que usan un par de módulos (Access Control, Stock)
-   en vez de un color, reusando --color-surface-selected/--color-text-secondary. */
-.iconBadge[data-accent='blue'] { background: var(--color-primary-disabled); color: var(--color-primary-default); }
-.iconBadge[data-accent='violet'] { background: var(--color-accent-violet-subtle); color: var(--color-accent-violet); }
-.iconBadge[data-accent='green'] { background: var(--color-accent-green-subtle); color: var(--color-accent-green); }
-.iconBadge[data-accent='amber'] { background: var(--color-accent-amber-subtle); color: var(--color-accent-amber); }
-.iconBadge[data-accent='red'] { background: var(--color-accent-red-subtle); color: var(--color-accent-red); }
-.iconBadge[data-accent='cyan'] { background: var(--color-accent-cyan-subtle); color: var(--color-accent-cyan); }
-.iconBadge[data-accent='pink'] { background: var(--color-accent-pink-subtle); color: var(--color-accent-pink); }
-.iconBadge[data-accent='indigo'] { background: var(--color-accent-indigo-subtle); color: var(--color-accent-indigo); }
-.iconBadge[data-accent='neutral'] { background: var(--color-surface-selected); color: var(--color-text-secondary); }
 
 .textCol {
   display: flex;
@@ -67,7 +42,7 @@
 }
 
 .title {
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 11px;
   font-weight: 500;
   color: var(--color-text-default);
@@ -75,10 +50,27 @@
 }
 
 .description {
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 11px;
   font-weight: 400;
   line-height: 15.125px;
   color: var(--color-text-secondary);
   width: 100%;
+}
+
+/* Variante con selección (Checkbox): contenedor plano, sin hover ni cursor de botón. Mismo tamaño de texto
+   que la card clicable. */
+.cardSelectable {
+  cursor: default;
+}
+
+.cardSelectable:hover {
+  box-shadow: none;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
 }

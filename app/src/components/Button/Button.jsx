@@ -16,8 +16,10 @@ function IconSlot({ icon }) {
   );
 }
 
+const VARIANTS = ['primary', 'secondary', 'tertiary'];
+
 export default function Button({
-  variant = 'solid',
+  variant = 'primary',
   iconStart,
   iconEnd,
   iconOnly = false,
@@ -28,7 +30,12 @@ export default function Button({
   className,
   ...rest
 }) {
-  const classes = cx(styles.btn, styles[variant], iconOnly && styles.iconOnly, className);
+  if (import.meta.env.DEV) {
+    if (!VARIANTS.includes(variant)) console.warn(`Button: variant "${variant}" no existe; usá 'primary', 'secondary' o 'tertiary'.`);
+    if (iconOnly && !rest['aria-label'] && !rest['aria-labelledby']) console.warn('Button: iconOnly requiere aria-label (el botón no tiene texto visible).');
+  }
+  const safeVariant = VARIANTS.includes(variant) ? variant : 'primary';
+  const classes = cx(styles.btn, styles[safeVariant], iconOnly && styles.iconOnly, className);
 
   const content = iconOnly ? (
     <IconSlot icon={iconStart ?? iconEnd} />

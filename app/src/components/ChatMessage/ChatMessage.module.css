@@ -17,7 +17,7 @@
 
 .textUser {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 14px;
   line-height: 1.5;
   color: var(--color-text-inverse);
@@ -26,7 +26,7 @@
 }
 
 .timeUser {
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 11px;
   color: var(--color-text-secondary);
   padding: 0 var(--spacing-xs);
@@ -38,18 +38,6 @@
   gap: var(--spacing-sm);
   max-width: 78%;
   margin-right: auto;
-}
-
-.avatar {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-full);
-  background: var(--color-primary-subtle);
-  color: var(--color-primary-default);
 }
 
 .assistantCol {
@@ -76,7 +64,7 @@
 
 .textAssistant {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 14px;
   line-height: 1.5;
   color: var(--color-text-default);
@@ -85,7 +73,7 @@
 }
 
 .timeAssistant {
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 11px;
   color: var(--color-text-secondary);
   padding: 0 var(--spacing-xs);

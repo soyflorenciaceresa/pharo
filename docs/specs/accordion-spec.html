@@ -123,12 +123,12 @@
   <section class="card" id="s03">
     <div class="st"><span class="num">03</span><h2>Cuándo no usarlo</h2></div>
     <ul>
-      <li><em>No usar para información que la mayoría necesita ver o completar</em> → usar <code>FormContainer</code> (<code>Form Section</code>), siempre visible.</li>
-      <li><em>No usar para campos obligatorios</em>: un error de validación quedaría escondido en un panel cerrado → ponerlos en un <code>FormContainer</code>.</li>
+      <li><em>No usar para información que la mayoría necesita ver o completar</em> → usar <code>Form</code> (<code>Form Section</code>), siempre visible.</li>
+      <li><em>No usar para campos obligatorios</em>: un error de validación quedaría escondido en un panel cerrado → ponerlos en un <code>Form</code>.</li>
       <li><em>No usar para separar secciones paralelas del mismo peso</em> que se miran de a una → usar <code>Tabs</code>.</li>
       <li><em>No usar para pasos secuenciales y dependientes</em> (alta nueva, larga) → usar un <strong>Progress Tracker / wizard</strong> (patrón sin componente propio todavía).</li>
       <li><em>No usar con muy poco contenido</em> (uno o dos campos): genera sensación de vacío y un clic de más → mostrarlo directo.</li>
-      <li><em>No usar para una acción que bloquea el resto de la pantalla</em> (confirmar, pedir un dato esencial) → usar <code>Modal</code>.</li>
+      <li><em>No usar para una acción que bloquea el resto de la pantalla</em> (confirmar, pedir un dato esencial) → usar <code>Dialog</code>.</li>
       <li><em>No anidar un Accordion dentro de otro</em> → aplanar la estructura con secciones apiladas.</li>
     </ul>
   </section>
@@ -249,7 +249,7 @@
         <h3>No hacer</h3>
         <ul>
           <li>Poner campos obligatorios dentro: un error de validación quedaría escondido.</li>
-          <li>Usarlo como contenedor principal de una pantalla; el contenedor por defecto es <code>FormContainer</code>.</li>
+          <li>Usarlo como contenedor principal de una pantalla; el contenedor por defecto es <code>Form</code>.</li>
           <li>Anidar un Accordion dentro de otro, o dentro de una tab con otro Accordion.</li>
           <li>Abrirlo por defecto cuando el contenido es opcional.</li>
           <li>Cambiar el ícono de la flecha o rotarla distinto de 90°.</li>
@@ -311,10 +311,10 @@
     <table>
       <thead><tr><th>Componente</th><th>Elegirlo cuando…</th></tr></thead>
       <tbody>
-        <tr><td><code>FormContainer</code> (<code>Form Section</code>)</td><td>El contenido es central y debe verse siempre; es el contenedor por defecto y tiene la misma piel (card, título y línea divisoria) pero sin flecha.</td></tr>
+        <tr><td><code>Form</code> (<code>Form Section</code>)</td><td>El contenido es central y debe verse siempre; es el contenedor por defecto y tiene la misma piel (card, título y línea divisoria) pero sin flecha.</td></tr>
         <tr><td><code>Tabs</code></td><td>Hay 2 o más secciones paralelas del mismo peso que se miran de a una.</td></tr>
         <tr><td>Progress Tracker (sin componente)</td><td>Los pasos son secuenciales y dependientes (solo altas nuevas).</td></tr>
-        <tr><td><code>Modal</code></td><td>Hay que pedir un dato esencial o confirmar algo antes de seguir, bloqueando el fondo.</td></tr>
+        <tr><td><code>Dialog</code></td><td>Hay que pedir un dato esencial o confirmar algo antes de seguir, bloqueando el fondo.</td></tr>
         <tr><td><code>ChildGridSection</code></td><td>El bloque es una colección hija con su grilla y botón "Agregar"; no es colapsable.</td></tr>
       </tbody>
     </table>

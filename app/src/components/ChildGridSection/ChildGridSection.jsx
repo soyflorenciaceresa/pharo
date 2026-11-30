@@ -4,8 +4,8 @@ import styles from './ChildGridSection.module.css';
 
 // Bloque de composición de M-04 (Figma: `Child Grid Section`, 733:198): card
 // con título + botón "Agregar" (outline) y, debajo del divisor, una grilla de
-// filas hijas. Misma piel que `FormContainer` (Form Section). Las filas se
-// editan en un Drawer/Modal que resuelve la pantalla desde `actions`/`onAdd`,
+// filas hijas. Misma piel que `Form` (Form Section). Las filas se
+// editan en un Drawer/Dialog que resuelve la pantalla desde `actions`/`onAdd`,
 // nunca inline.
 export default function ChildGridSection({
   title,
@@ -24,12 +24,12 @@ export default function ChildGridSection({
       <div className={styles.header}>
         <span className={styles.title}>{title}</span>
         {extraActions.map((a) => (
-          <Button key={a.label} variant="outline" iconStart={a.iconStart} onClick={a.onClick}>
+          <Button key={a.label} variant="secondary" iconStart={a.iconStart} onClick={a.onClick}>
             {a.label}
           </Button>
         ))}
         {onAdd && (
-          <Button variant="outline" onClick={onAdd}>
+          <Button variant="secondary" onClick={onAdd}>
             {addLabel}
           </Button>
         )}
@@ -41,6 +41,7 @@ export default function ChildGridSection({
           rows={rows}
           actions={actions}
           searchable={searchable}
+          ariaLabel={title}
           bordered={false}
           emptyMessage={emptyMessage}
         />

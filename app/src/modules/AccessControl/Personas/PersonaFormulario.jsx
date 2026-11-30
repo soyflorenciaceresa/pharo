@@ -2,13 +2,13 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import FileUpload from '../../../components/FileUpload/FileUpload.jsx';
 import Badge from '../../../components/Badge/Badge.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { ACCESS_CONTROL_SIDEBAR_PROPS } from '../../../config/sidebars/access-control.js';
 import { GRUPOS_PERSONAS, CIUDADES } from '../../../config/accessControl.js';
 import styles from './PersonaFormulario.module.css';
@@ -43,7 +43,7 @@ export default function PersonaFormulario({ onNavigate, onSearch, personas = [],
   const [values, setValues] = useState({ ...EMPTY, ...(existing?.values ?? {}) });
   const [razones, setRazones] = useState(existing?.razones ?? []);
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null); // { id?, razon, cuit, activo, error }
+  const [dialog, setDialog] = useState(null); // { id?, razon, cuit, activo, error }
 
   const common = {
     sidebar: ACCESS_CONTROL_SIDEBAR_PROPS,
@@ -108,18 +108,18 @@ export default function PersonaFormulario({ onNavigate, onSearch, personas = [],
     else onCreatePersona?.(persona);
   }
 
-  // ── Razón social (grilla hija, se edita en Modal) ─────────────────────────
+  // ── Razón social (grilla hija, se edita en Dialog) ─────────────────────────
   function saveRazon() {
-    const cuit = modal.cuit.replace(/\D/g, '');
-    if (!modal.razon.trim()) return setModal({ ...modal, error: 'La razón social es obligatoria' });
-    if (!CUIT_RE.test(cuit)) return setModal({ ...modal, error: 'El CUIT debe tener 11 dígitos' });
-    const row = { id: modal.id ?? Date.now(), razon: modal.razon.trim(), cuit, activo: modal.activo };
-    setRazones((prev) => (modal.id ? prev.map((r) => (r.id === modal.id ? row : r)) : [...prev, row]));
-    setModal(null);
+    const cuit = dialog.cuit.replace(/\D/g, '');
+    if (!dialog.razon.trim()) return setDialog({ ...dialog, error: 'La razón social es obligatoria' });
+    if (!CUIT_RE.test(cuit)) return setDialog({ ...dialog, error: 'El CUIT debe tener 11 dígitos' });
+    const row = { id: dialog.id ?? Date.now(), razon: dialog.razon.trim(), cuit, activo: dialog.activo };
+    setRazones((prev) => (dialog.id ? prev.map((r) => (r.id === dialog.id ? row : r)) : [...prev, row]));
+    setDialog(null);
   }
 
   const fileField = (
-    <FileUpload label="Imagen" value={values.imagen} onChange={(e) => set('imagen', e.target.files[0]?.name ?? '')} accept="image/*" disabled={isView} />
+    <FileUpload label="Imagen" value={values.imagen} onChange={(e) => set('imagen', e.target.files[0]?.name ?? '')} onRemove={() => set('imagen', '')} accept="image/*" disabled={isView} />
   );
 
   return (
@@ -146,7 +146,7 @@ export default function PersonaFormulario({ onNavigate, onSearch, personas = [],
                 <FormRow>
                   <TextField label="Denominación" value={denominacion} disabled readOnly placeholder="Se completa con apellido y nombre" />
                   {text('direccion', 'Dirección')}
-                  <Select label="Ciudad" value={values.ciudad} onChange={(e) => set('ciudad', e.target.value)} options={CIUDADES} placeholder="Seleccionar ciudad..." disabled={isView} />
+                  <Dropdown label="Ciudad" value={values.ciudad} onChange={(e) => set('ciudad', e.target.value)} options={CIUDADES} placeholder="Seleccionar ciudad..." disabled={isView} />
                 </FormRow>
               </>
             ),
@@ -157,7 +157,7 @@ export default function PersonaFormulario({ onNavigate, onSearch, personas = [],
             children: (
               <>
                 <FormRow>
-                  <Select
+                  <Dropdown
                     label="Grupo *"
                     value={values.grupo}
                     onChange={(e) => setValues((prev) => ({ ...prev, grupo: e.target.value, subgrupo: '' }))}
@@ -167,7 +167,7 @@ export default function PersonaFormulario({ onNavigate, onSearch, personas = [],
                     error={Boolean(errors.grupo)}
                     helperText={errors.grupo}
                   />
-                  <Select
+                  <Dropdown
                     label="Subgrupo *"
                     value={values.subgrupo}
                     onChange={(e) => set('subgrupo', e.target.value)}
@@ -200,7 +200,7 @@ export default function PersonaFormulario({ onNavigate, onSearch, personas = [],
           {
             type: 'grid',
             title: 'Razón social',
-            onAdd: isView ? undefined : () => setModal({ razon: '', cuit: '', activo: true, error: '' }),
+            onAdd: isView ? undefined : () => setDialog({ razon: '', cuit: '', activo: true, error: '' }),
             columns: [
               { key: 'razon', label: 'Razón social' },
               { key: 'cuit', label: 'CUIT', width: 160 },
@@ -211,7 +211,7 @@ export default function PersonaFormulario({ onNavigate, onSearch, personas = [],
             actions: isView
               ? []
               : [
-                  { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal({ ...row, error: '' }) },
+                  { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog({ ...row, error: '' }) },
                   { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => setRazones((prev) => prev.filter((r) => r.id !== row.id)) },
                 ],
           },
@@ -232,26 +232,25 @@ export default function PersonaFormulario({ onNavigate, onSearch, personas = [],
           },
         ]}
       />
-      <Modal
-        open={Boolean(modal)}
-        title={modal?.id ? 'Editar razón social' : 'Agregar razón social'}
-        onClose={() => setModal(null)}
+      <Dialog
+        open={Boolean(dialog)}
+        title={dialog?.id ? 'Editar razón social' : 'Agregar razón social'}
+        onClose={() => setDialog(null)}
         footer={
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: modal?.id ? 'Guardar' : 'Agregar', onClick: saveRazon }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModal(null) }]}
-          />
+          <>
+            <Button onClick={saveRazon}>{dialog?.id ? 'Guardar' : 'Agregar'}</Button>
+            <Button variant="secondary" onClick={() => setDialog(null)}>Cancelar</Button>
+          </>
         }
       >
-        {modal && (
-          <div className={styles.modalFields}>
-            <TextField label="Razón social *" value={modal.razon} onChange={(e) => setModal({ ...modal, razon: e.target.value, error: '' })} />
-            <TextField label="CUIT *" value={modal.cuit} onChange={(e) => setModal({ ...modal, cuit: e.target.value, error: '' })} inputMode="numeric" maxLength={13} error={Boolean(modal.error)} helperText={modal.error} />
-            <Checkbox label="Activo" checked={modal.activo} onChange={(e) => setModal({ ...modal, activo: e.target.checked })} />
+        {dialog && (
+          <div className={styles.dialogFields}>
+            <TextField label="Razón social *" value={dialog.razon} onChange={(e) => setDialog({ ...dialog, razon: e.target.value, error: '' })} />
+            <TextField label="CUIT *" value={dialog.cuit} onChange={(e) => setDialog({ ...dialog, cuit: e.target.value, error: '' })} inputMode="numeric" maxLength={13} error={Boolean(dialog.error)} helperText={dialog.error} />
+            <Checkbox label="Activo" checked={dialog.activo} onChange={(e) => setDialog({ ...dialog, activo: e.target.checked })} />
           </div>
         )}
-      </Modal>
+      </Dialog>
     </>
   );
 }

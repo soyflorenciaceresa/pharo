@@ -12,7 +12,7 @@
 .notFound {
   margin: 0;
   padding: 0 var(--spacing-lg);
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 14px;
   color: var(--color-text-secondary);
 }
@@ -26,7 +26,7 @@
 
 .accordionPlaceholder {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-family-base);
   font-size: 14px;
   color: var(--color-text-secondary);
 }

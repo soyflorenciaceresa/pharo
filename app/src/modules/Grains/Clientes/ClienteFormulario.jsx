@@ -2,12 +2,12 @@ import { useState } from 'react';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import Badge from '../../../components/Badge/Badge.jsx';
-import Modal from '../../../components/Modal/Modal.jsx';
-import ActionGroup from '../../../components/ActionGroup/ActionGroup.jsx';
+import Dialog from '../../../components/Dialog/Dialog.jsx'
+import Button from '../../../components/Button/Button.jsx';;
 import { GRAINS_SIDEBAR_PROPS } from '../../../config/sidebars/grains.js';
 import {
   ROLES, ACTIVIDADES, TIPOS_DOMICILIO, LOCALIDADES, PAISES_AFIP, CATEGORIAS_IVA, CATEGORIAS_GANANCIAS,
@@ -32,7 +32,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 // Mejoras: CUIT validado con dígito verificador y sin duplicados; un solo email
 // principal; fecha de baja posterior a la de alta. Pendientes: "Actualizar" de
 // Actividad SISA es un placeholder (consulta a SISA), Localidad/País AFIP son
-// `Select` (falta el selector con búsqueda), Observaciones es un `TextField` (falta
+// `Dropdown` (falta el selector con búsqueda), Observaciones es un `TextField` (falta
 // campo de texto largo), y guardar la clave de la página web en claro es un
 // problema de seguridad a resolver con backend.
 const EMPTY = {
@@ -54,7 +54,7 @@ export default function ClienteFormulario({ onNavigate, onSearch, clientes = [],
   const [correos, setCorreos] = useState(existing?.correos ?? []);
   const [sisa, setSisa] = useState(existing?.sisa ?? []);
   const [errors, setErrors] = useState({});
-  const [modal, setModal] = useState(null); // { kind: 'tel'|'mail'|'sisa', id?, ...campos, error }
+  const [dialog, setDialog] = useState(null); // { kind: 'tel'|'mail'|'sisa', id?, ...campos, error }
 
   const common = {
     sidebar: GRAINS_SIDEBAR_PROPS,
@@ -83,7 +83,7 @@ export default function ClienteFormulario({ onNavigate, onSearch, clientes = [],
     <TextField label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} {...extra} />
   );
   const select = (key, label, options, placeholder) => (
-    <Select label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={options} placeholder={placeholder} disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} />
+    <Dropdown label={label} value={values[key]} onChange={(e) => set(key, e.target.value)} options={options} placeholder={placeholder} disabled={isView} error={Boolean(errors[key])} helperText={errors[key]} />
   );
 
   function handleSave() {
@@ -121,15 +121,15 @@ export default function ClienteFormulario({ onNavigate, onSearch, clientes = [],
     else onCreateCliente?.(cliente);
   }
 
-  // ── Colecciones hijas (se editan en Modal) ────────────────────────────────
-  function saveModal() {
-    const m = modal;
+  // ── Colecciones hijas (se editan en Dialog) ────────────────────────────────
+  function saveDialog() {
+    const m = dialog;
     if (m.kind === 'tel') {
-      if (!/^[\d\s()+-]{6,}$/.test(m.telefono.trim())) return setModal({ ...m, error: 'Ingresá un teléfono válido' });
+      if (!/^[\d\s()+-]{6,}$/.test(m.telefono.trim())) return setDialog({ ...m, error: 'Ingresá un teléfono válido' });
       const row = { id: m.id ?? Date.now(), telefono: m.telefono.trim(), comentario: m.comentario.trim() };
       setTelefonos((prev) => (m.id ? prev.map((r) => (r.id === m.id ? row : r)) : [...prev, row]));
     } else if (m.kind === 'mail') {
-      if (!EMAIL_RE.test(m.correo.trim())) return setModal({ ...m, error: 'Ingresá un e-mail válido' });
+      if (!EMAIL_RE.test(m.correo.trim())) return setDialog({ ...m, error: 'Ingresá un e-mail válido' });
       const principal = m.principal || (correos.length === 0 && !m.id);
       const row = { id: m.id ?? Date.now(), correo: m.correo.trim(), comentario: m.comentario.trim(), tipo: m.tipo, principal };
       // Un solo principal: el nuevo desplaza al anterior.
@@ -138,24 +138,24 @@ export default function ClienteFormulario({ onNavigate, onSearch, clientes = [],
         return m.id ? base.map((r) => (r.id === m.id ? row : r)) : [...base, row];
       });
     } else {
-      if (!m.categoria) return setModal({ ...m, error: 'Elegí una categoría' });
-      if (sisa.some((r) => r.categoria === m.categoria && r.id !== m.id)) return setModal({ ...m, error: 'Esa categoría ya está cargada' });
+      if (!m.categoria) return setDialog({ ...m, error: 'Elegí una categoría' });
+      if (sisa.some((r) => r.categoria === m.categoria && r.id !== m.id)) return setDialog({ ...m, error: 'Esa categoría ya está cargada' });
       const row = { id: m.id ?? Date.now(), categoria: m.categoria };
       setSisa((prev) => (m.id ? prev.map((r) => (r.id === m.id ? row : r)) : [...prev, row]));
     }
-    setModal(null);
+    setDialog(null);
   }
 
   const rowActions = (setter, kind) =>
     isView
       ? []
       : [
-          { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setModal({ kind, ...row, error: '' }) },
+          { key: 'edit', icon: 'icon-edit', label: 'Editar', onClick: (row) => setDialog({ kind, ...row, error: '' }) },
           { key: 'delete', icon: 'bi-trash', label: 'Eliminar', onClick: (row) => setter((prev) => prev.filter((r) => r.id !== row.id)) },
         ];
   const yesNo = (v) => <Badge type={v ? 'success' : 'neutral'} showDot={false}>{v ? 'Sí' : 'No'}</Badge>;
 
-  const modalTitle = modal ? `${modal.id ? 'Editar' : 'Agregar'} ${{ tel: 'teléfono', mail: 'correo electrónico', sisa: 'actividad SISA' }[modal.kind]}` : '';
+  const dialogTitle = dialog ? `${dialog.id ? 'Editar' : 'Agregar'} ${{ tel: 'teléfono', mail: 'correo electrónico', sisa: 'actividad SISA' }[dialog.kind]}` : '';
 
   return (
     <>
@@ -254,7 +254,7 @@ export default function ClienteFormulario({ onNavigate, onSearch, clientes = [],
             blocks: [{
               type: 'grid',
               title: 'Teléfonos',
-              onAdd: isView ? undefined : () => setModal({ kind: 'tel', telefono: '', comentario: '', error: '' }),
+              onAdd: isView ? undefined : () => setDialog({ kind: 'tel', telefono: '', comentario: '', error: '' }),
               columns: [{ key: 'telefono', label: 'Teléfono' }, { key: 'comentario', label: 'Comentario' }],
               rows: telefonos,
               emptyMessage: 'Sin teléfonos cargados.',
@@ -267,7 +267,7 @@ export default function ClienteFormulario({ onNavigate, onSearch, clientes = [],
             blocks: [{
               type: 'grid',
               title: 'Correos electrónicos',
-              onAdd: isView ? undefined : () => setModal({ kind: 'mail', correo: '', comentario: '', tipo: '', principal: false, error: '' }),
+              onAdd: isView ? undefined : () => setDialog({ kind: 'mail', correo: '', comentario: '', tipo: '', principal: false, error: '' }),
               columns: [
                 { key: 'correo', label: 'Correo electrónico' },
                 { key: 'comentario', label: 'Comentario' },
@@ -285,7 +285,7 @@ export default function ClienteFormulario({ onNavigate, onSearch, clientes = [],
             blocks: [{
               type: 'grid',
               title: 'Actividad SISA',
-              onAdd: isView ? undefined : () => setModal({ kind: 'sisa', categoria: '', error: '' }),
+              onAdd: isView ? undefined : () => setDialog({ kind: 'sisa', categoria: '', error: '' }),
               extraActions: isView ? [] : [{ label: 'Actualizar', iconStart: 'icon-refresh', onClick: () => console.log('actualizar actividad SISA') }],
               columns: [{ key: 'categoriaLabel', label: 'Categoría', render: (row) => <span>{labelOf(CATEGORIAS_SISA, row.categoria)}</span> }],
               rows: sisa,
@@ -295,38 +295,37 @@ export default function ClienteFormulario({ onNavigate, onSearch, clientes = [],
           },
         ]}
       />
-      <Modal
-        open={Boolean(modal)}
-        title={modalTitle}
-        onClose={() => setModal(null)}
+      <Dialog
+        open={Boolean(dialog)}
+        title={dialogTitle}
+        onClose={() => setDialog(null)}
         footer={
-          <ActionGroup
-            aria-label="Acciones del diálogo"
-            primary={{ label: modal?.id ? 'Guardar' : 'Agregar', onClick: saveModal }}
-            secondary={[{ label: 'Cancelar', onClick: () => setModal(null) }]}
-          />
+          <>
+            <Button onClick={saveDialog}>{dialog?.id ? 'Guardar' : 'Agregar'}</Button>
+            <Button variant="secondary" onClick={() => setDialog(null)}>Cancelar</Button>
+          </>
         }
       >
-        {modal?.kind === 'tel' && (
-          <div className={styles.modalFields}>
-            <TextField label="Teléfono *" value={modal.telefono} onChange={(e) => setModal({ ...modal, telefono: e.target.value, error: '' })} inputMode="tel" error={Boolean(modal.error)} helperText={modal.error} />
-            <TextField label="Comentario" value={modal.comentario} onChange={(e) => setModal({ ...modal, comentario: e.target.value })} />
+        {dialog?.kind === 'tel' && (
+          <div className={styles.dialogFields}>
+            <TextField label="Teléfono *" value={dialog.telefono} onChange={(e) => setDialog({ ...dialog, telefono: e.target.value, error: '' })} inputMode="tel" error={Boolean(dialog.error)} helperText={dialog.error} />
+            <TextField label="Comentario" value={dialog.comentario} onChange={(e) => setDialog({ ...dialog, comentario: e.target.value })} />
           </div>
         )}
-        {modal?.kind === 'mail' && (
-          <div className={styles.modalFields}>
-            <TextField label="Correo electrónico *" value={modal.correo} onChange={(e) => setModal({ ...modal, correo: e.target.value, error: '' })} type="email" error={Boolean(modal.error)} helperText={modal.error} />
-            <TextField label="Comentario" value={modal.comentario} onChange={(e) => setModal({ ...modal, comentario: e.target.value })} />
-            <Select label="Tipo de email" value={modal.tipo} onChange={(e) => setModal({ ...modal, tipo: e.target.value })} options={TIPOS_EMAIL} placeholder="Seleccionar tipo..." />
-            <Checkbox label="Email principal" checked={modal.principal} onChange={(e) => setModal({ ...modal, principal: e.target.checked })} />
+        {dialog?.kind === 'mail' && (
+          <div className={styles.dialogFields}>
+            <TextField label="Correo electrónico *" value={dialog.correo} onChange={(e) => setDialog({ ...dialog, correo: e.target.value, error: '' })} type="email" error={Boolean(dialog.error)} helperText={dialog.error} />
+            <TextField label="Comentario" value={dialog.comentario} onChange={(e) => setDialog({ ...dialog, comentario: e.target.value })} />
+            <Dropdown label="Tipo de email" value={dialog.tipo} onChange={(e) => setDialog({ ...dialog, tipo: e.target.value })} options={TIPOS_EMAIL} placeholder="Seleccionar tipo..." />
+            <Checkbox label="Email principal" checked={dialog.principal} onChange={(e) => setDialog({ ...dialog, principal: e.target.checked })} />
           </div>
         )}
-        {modal?.kind === 'sisa' && (
-          <div className={styles.modalFields}>
-            <Select label="Categoría *" value={modal.categoria} onChange={(e) => setModal({ ...modal, categoria: e.target.value, error: '' })} options={CATEGORIAS_SISA} placeholder="Seleccionar categoría..." error={Boolean(modal.error)} helperText={modal.error} />
+        {dialog?.kind === 'sisa' && (
+          <div className={styles.dialogFields}>
+            <Dropdown label="Categoría *" value={dialog.categoria} onChange={(e) => setDialog({ ...dialog, categoria: e.target.value, error: '' })} options={CATEGORIAS_SISA} placeholder="Seleccionar categoría..." error={Boolean(dialog.error)} helperText={dialog.error} />
           </div>
         )}
-      </Modal>
+      </Dialog>
     </>
   );
 }

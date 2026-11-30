@@ -42,7 +42,7 @@ export const MAESTRO_TEMPLATES = {
       'Colecciones hijas (contactos, direcciones) → M-04.',
       'Accordion con información obligatoria: los campos obligatorios van siempre en la Form Section. Los datos opcionales pueden ir en un Accordion colapsado al final (ver M-02, sección 03).',
       'Listar o buscar registros → Listado.',
-      'Edición rápida o confirmación → Modal o Drawer.',
+      'Edición rápida o confirmación → Dialog o Drawer.',
     ],
   },
   'M-02': {
@@ -137,7 +137,7 @@ export const MAESTRO_COMPUESTO_SPEC = {
     'Sin grilla hija ni cabecera fija → M-01, M-02 o M-03.',
     'Tabs dentro de tabs o más de una Tabs por pantalla → dividir en otro maestro o usar un Drawer.',
     'Accordion para esconder campos obligatorios ni la grilla hija: deben verse siempre.',
-    'Editar filas hijas dentro de la grilla → Drawer o Modal.',
+    'Editar filas hijas dentro de la grilla → Drawer o Dialog.',
     'Listar o buscar registros → Listado.',
   ],
   // Sección 03 "Reglas de composición".

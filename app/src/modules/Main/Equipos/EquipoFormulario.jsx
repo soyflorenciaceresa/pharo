@@ -2,8 +2,8 @@ import { useState } from 'react';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
 import FormRow from '../../../components/FormRow/FormRow.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
 import { MAIN_SIDEBAR_PROPS } from '../../../config/sidebars/main.js';
 import styles from './EquipoFormulario.module.css';
@@ -109,7 +109,7 @@ export default function EquipoFormulario({ onNavigate, onSearch, equipos = [], o
           children: (
             <>
               <FormRow>
-                <Select
+                <Dropdown
                   label="Empresa"
                   value={empresaId}
                   onChange={updateField(setEmpresaId, 'empresaId')}

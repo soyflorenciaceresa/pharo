@@ -1,0 +1,23 @@
+{
+  "name": "pharo-design-system",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tokens:check": "node scripts/check-tokens.mjs",
+    "tokens:sync": "node scripts/sync-tokens.mjs",
+    "tokens:css": "node scripts/generate-tokens-css.mjs"
+  },
+  "dependencies": {
+    "bootstrap-icons": "^1.13.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.1"
+  }
+}

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import LayoutMaestroBasico from '../../../templates/LayoutMaestroBasico/LayoutMaestroBasico.jsx';
 import LayoutMaestroFormulario from '../../../templates/LayoutMaestroFormulario/LayoutMaestroFormulario.jsx';
-import FormContainer from '../../../components/FormContainer/FormContainer.jsx';
-import TextField from '../../../components/TextField/TextField.jsx';
-import Select from '../../../components/Select/Select.jsx';
+import Form from '../../../components/Form/Form.jsx';
+import TextField from '../../../components/Input/TextField/TextField.jsx';
+import Dropdown from '../../../components/Input/Dropdown/Dropdown.jsx';
 import Checkbox from '../../../components/Checkbox/Checkbox.jsx';
-import CheckboxList from '../../../components/CheckboxList/CheckboxList.jsx';
+import SearchableCheckboxList from '../SearchableCheckboxList.jsx';
 import { MAIN_SIDEBAR_PROPS } from '../../../config/sidebars/main.js';
 import { PERFILES } from '../../../config/perfiles.js';
 import { ROLES } from '../../../config/roles.js';
@@ -69,9 +69,9 @@ export default function UsuarioFormulario({ onNavigate, onSearch, usuarios = [],
         onCancel={handleCancel}
         cancelLabel="Volver"
       >
-        <FormContainer title="Datos personales">
+        <Form title="Datos personales">
           <p className={styles.notFound}>No se encontró el usuario solicitado.</p>
-        </FormContainer>
+        </Form>
       </LayoutMaestroBasico>
     );
   }
@@ -163,7 +163,7 @@ export default function UsuarioFormulario({ onNavigate, onSearch, usuarios = [],
             />
           </div>
           <div className={styles.field}>
-            <Select
+            <Dropdown
               label="Tipo de autenticación"
               value={tipoAutenticacion}
               onChange={updateField(setTipoAutenticacion, 'tipoAutenticacion')}
@@ -186,7 +186,7 @@ export default function UsuarioFormulario({ onNavigate, onSearch, usuarios = [],
     type: 'form',
     title: 'Accesos y permisos',
     children: (
-      <CheckboxList
+      <SearchableCheckboxList
         items={items}
         selectedIds={selectedIds}
         onChange={onChange}
