@@ -55,7 +55,7 @@ npm run dev
 
 ## Design system (repo aparte)
 
-Tokens, componentes, íconos, templates y utils **ya no viven en este repo**: vienen del paquete `@pharo/design-system` (repo maestro `pharo-design-system`, ver su `CLAUDE.md` para la documentación completa de cada componente y template). En `app/package.json`: `"@pharo/design-system": "file:../../pharo-design-system"` para desarrollar en local; para el equipo, `github:soyflorenciaceresa/pharo-design-system#vX.Y.Z`.
+Tokens, componentes, íconos, templates y utils **ya no viven en este repo**: vienen del paquete `@pharo/design-system` (repo maestro `pharo-design-system`, ver su `CLAUDE.md` para la documentación completa de cada componente y template). En `app/package.json`: `"@pharo/design-system": "github:soyflorenciaceresa/pharo-design-system#vX.Y.Z"` (para probar cambios sin publicar, temporalmente `file:../../pharo-design-system`).
 
 - Importar siempre con la ruta del paquete: `import Button from '@pharo/design-system/components/Button/Button.jsx'`, `import LayoutBase from '@pharo/design-system/templates/LayoutBase/LayoutBase.jsx'`, `import { Icon } from '@pharo/design-system/icons/icons.jsx'`. Los tokens se cargan una vez en `main.jsx` (`@pharo/design-system/tokens.css`).
 - **Nunca editar ni copiar un componente/template/token acá.** Si falta o hay que cambiar uno, se hace en el repo maestro (declarándolo según su CLAUDE.md), se sube la versión y se actualiza la dependencia.
