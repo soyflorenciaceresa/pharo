@@ -12,7 +12,7 @@
     "bootstrap-icons": "^1.13.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "@pharo/design-system": "github:soyflorenciaceresa/pharo-design-system#v1.0.0"
+    "@pharo/design-system": "github:soyflorenciaceresa/pharo-design-system#v1.1.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
